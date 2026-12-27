@@ -1,4 +1,6 @@
 <script>
+	import Roll from './Roll.svelte';
+	import Count from './Count.svelte';
 	import { prefs } from './prefs.svelte.js';
 	import { flip } from 'svelte/animate';
 	import { onMount } from 'svelte';
@@ -8,7 +10,7 @@
 	const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 	let { mode, active } = $props();
 	const small = $derived(mode === 'compress');
-	let peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), resize = $state(false), max = $state(1920), fill = $state('#ffffff');
+	let skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), resize = $state(false), max = $state(1920), fill = $state('#ffffff');
 	let over = $state(false), worker, input, seq = 0, busy = false;
 	const q = $derived(small ? prefs.cq : prefs.q);
 	const done = $derived(items.filter((i) => i.blob));
@@ -29,6 +31,7 @@
 		next();
 	}
 	function add(list) {
+		skipped = [...list].filter((f) => !Object.values(types).includes(f.type)).length;
 		for (const file of list)
 			if (Object.values(types).includes(file.type))
 				items.push({ id: ++seq, v: 0, file, url: URL.createObjectURL(file), blob: null, error: false, to: '' });
@@ -75,6 +78,8 @@
 			busy = false;
 			next();
 		};
+		// a crashed worker must not leave the queue stuck
+		worker.onerror = () => { const i = items.find((i) => !i.blob && !i.error); if (i) i.error = true; busy = false; next(); };
 		return () => worker.terminate();
 	});
 	// re-run a moment after any setting settles
@@ -102,6 +107,7 @@
 	</button>
 	<input bind:this={input} type="file" multiple accept={Object.values(types).join()} hidden onchange={() => { add(input.files); input.value = ''; }} />
 
+	<p class={['note', { show: skipped }]} aria-live="polite">{skipped ? `skipped ${skipped}, only png, jpg and webp for now` : ''}</p>
 	<ul>
 		{#each items as i (i.id)}
 			<li class={{ busy: !i.blob && !i.error }} animate:flip={{ duration: 300 }} transition:slide>
@@ -111,7 +117,7 @@
 					<small>
 						{size(i.file.size)}
 						{#if i.blob === i.file}already small
-						{:else if i.blob}to {size(i.blob.size)} <em class={{ up: change(i) > 0 }}>{change(i) > 0 ? '+' : ''}{change(i)}%</em>
+						{:else if i.blob}to <Count from={i.file.size} to={i.blob.size} format={size} /> <em class={{ up: change(i) > 0 }}>{change(i) > 0 ? '+' : ''}{change(i)}%</em>
 						{:else}{i.error ? "couldn't read this file" : 'converting'}{/if}
 					</small>
 				</div>
@@ -150,7 +156,7 @@
 	{/if}
 	<div class="row">
 		<label for="q">quality<small>{small ? 'lower is smaller' : prefs.format === 'png' ? 'png is lossless' : 'higher is sharper'}</small></label>
-		<input id="q" type="range" min="10" max="100" bind:value={() => q, (v) => (prefs[small ? 'cq' : 'q'] = v)} disabled={!small && prefs.format === 'png'} /><output>{q}</output>
+		<input id="q" type="range" min="10" max="100" bind:value={() => q, (v) => (prefs[small ? 'cq' : 'q'] = v)} disabled={!small && prefs.format === 'png'} /><output><Roll value={q} /></output>
 	</div>
 	<div class="row">
 		<label for="r">resize<small>longest side</small></label>

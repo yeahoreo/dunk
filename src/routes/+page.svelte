@@ -3,6 +3,7 @@
 	import '@fontsource/space-mono';
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import Roll from '../lib/Roll.svelte';
 	import Tool from '../lib/Tool.svelte';
 	import { prefs } from '../lib/prefs.svelte.js';
 
@@ -58,8 +59,8 @@
 					{#each ['warm', 'oled'] as t}<button aria-pressed={prefs.theme === t} onclick={() => (prefs.theme = t)}>{t}</button>{/each}
 				</div>
 			</div>
-			<div class="row"><label for="sq"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4"/></svg>convert quality</label><input id="sq" type="range" min="10" max="100" bind:value={prefs.q} /><output>{prefs.q}</output></div>
-			<div class="row"><label for="sc"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5"/></svg>compress quality</label><input id="sc" type="range" min="10" max="100" bind:value={prefs.cq} /><output>{prefs.cq}</output></div>
+			<div class="row"><label for="sq"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4"/></svg>convert quality</label><input id="sq" type="range" min="10" max="100" bind:value={prefs.q} /><output><Roll value={prefs.q} /></output></div>
+			<div class="row"><label for="sc"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5"/></svg>compress quality</label><input id="sc" type="range" min="10" max="100" bind:value={prefs.cq} /><output><Roll value={prefs.cq} /></output></div>
 			<div class="row"><label for="sb"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4s6 6.5 6 10.5a6 6 0 0 1-12 0C6 10.500 12 4 12 4z"/></svg>jpg background</label><input id="sb" type="color" bind:value={prefs.fill} /></div>
 		</div>
 		<div class={['view page', { on: view === 'about' }]}>

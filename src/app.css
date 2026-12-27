@@ -131,7 +131,7 @@ nav a:is(:hover, :focus-visible, [aria-current]) .k2 { translate: -6px 0; }
 nav a:is(:hover, :focus-visible) .tittle { translate: 0 -1.5px; }
 nav svg { stroke-linecap: round; }
 nav b circle + path { stroke-width: 2.2; }
-.ri { width: 1.05rem; height: 1.05rem; margin-right: .6rem; vertical-align: -3px; color: var(--tint); transition: rotate .5s var(--spring), scale .35s var(--spring); }
+.ri { width: 1.05rem; height: 1.05rem; margin-right: .6rem; vertical-align: -3px; color: var(--soft); transition: color .25s, rotate .5s var(--spring), scale .35s var(--spring); }
 .row:hover .ri { rotate: -12deg; scale: 1.15; }
 .thumb { flex: none; line-height: 0; }
 .thumb:disabled { opacity: 1; }
@@ -147,3 +147,13 @@ select { background: var(--s1); color: var(--ink); border: 1px solid var(--line)
 .stage .after { clip-path: inset(0 0 0 var(--cut)); background: var(--bg); }
 .stage::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--cut); width: 1px; background: var(--cream); }
 .stage input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.row:hover .ri { color: var(--strong); }
+.roll { display: inline-flex; line-height: 1.2em; }
+.slot { height: 1.2em; overflow: hidden; }
+.slot > span { display: block; transition: translate .45s var(--ease); }
+.slot i { display: block; height: 1.2em; font-style: normal; }
+output { width: 3ch; text-align: right; }
+.note { margin: 0; font: .75rem var(--mono); color: var(--soft); opacity: 0; translate: 0 -4px; transition: opacity .3s, translate .4s var(--ease); }
+.note.show { opacity: 1; translate: 0; margin-top: .75rem; }
+@media (max-width: 420px) { li { gap: .4rem; } li .icon { width: 1.9rem; } }
+@media (max-width: 640px) { nav b { display: none; } }
