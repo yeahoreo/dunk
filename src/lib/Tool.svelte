@@ -4,7 +4,9 @@
 	import Roll from './Roll.svelte';
 	import Count from './Count.svelte';
 	import { queue } from './queue.svelte.js';
+	import Details from './Details.svelte';
 	import Editor from './Editor.svelte';
+	import { rename, dropped } from './files.js';
 	import { prefs } from './prefs.svelte.js';
 	import { flip } from 'svelte/animate';
 	import { onMount } from 'svelte';
@@ -16,7 +18,7 @@
 	let { mode, active } = $props();
 	const resize = $derived(prefs.resize), max = $derived(prefs.max);
 	const small = $derived(mode === 'compress');
-	let editor, skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), fill = $state('#ffffff');
+	let details, folder, editor, skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), fill = $state('#ffffff');
 	let over = $state(false), worker, input, seq = 0, busy = false;
 	const q = $derived(small ? prefs.cq : prefs.q);
 	$effect(() => {
@@ -79,7 +81,7 @@
 		URL.revokeObjectURL(item.url);
 		items = items.filter((i) => i !== item);
 	}
-	const name = (i) => i.file.name.replace(/\.\w+$/, '') + (prefs.suffix ? '-dunk' : '') + '.' + i.blob.type.split('/')[1].replace('jpeg', 'jpg');
+	const name = (i) => rename(prefs.pattern, i.file, items.indexOf(i) + 1, i.blob.type.split('/')[1].replace('jpeg', 'jpg'));
 	function save(blob, filename) {
 		const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: filename });
 		a.click();
@@ -126,8 +128,9 @@
 	onpaste={(e) => active && add(e.clipboardData.files)}
 	ondragover={(e) => { e.preventDefault(); over = active; }}
 	ondragleave={(e) => { if (!e.relatedTarget) over = false; }}
-	ondrop={(e) => { e.preventDefault(); over = false; if (active) add(e.dataTransfer.files); }} />
+	ondrop={(e) => { e.preventDefault(); over = false; if (active) dropped(e.dataTransfer).then(add); }} />
 
+<Details bind:this={details} />
 <Editor bind:this={editor} onapply={(i, edit) => { i.edit = edit; one(i); }} />
 
 <div class="tool">
@@ -139,6 +142,8 @@
 	</button>
 	<input bind:this={input} type="file" multiple accept={Object.values(types).join() + (small ? '' : ',.heic,.heif,.svg')} hidden onchange={() => { add(input.files); input.value = ''; }} />
 
+	<button class="folder wide" onclick={() => folder.click()}>or pick a whole folder</button>
+	<input bind:this={folder} type="file" webkitdirectory hidden onchange={() => { add(folder.files); folder.value = ''; }} />
 	<p class={['note', { show: skipped }]} aria-live="polite">{skipped ? `skipped ${skipped}, that format isn't supported here` : ''}</p>
 	<ul>
 		{#each items as i (i.id)}
@@ -156,6 +161,7 @@
 				{#if !small}
 					<Select label="format for this file" bind:value={i.to} options={['', ...Object.keys(types)]} onchange={() => one(i)} />
 				{/if}
+				<button class="icon" disabled={!i.src} aria-label="details" onclick={() => details.show(i)}><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 11v5M12 8h.01" /></svg></button>
 				<button class={['icon', { on: i.edit }]} disabled={!i.src} aria-label="edit" onclick={() => editor.show(i)}><svg viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14" /></svg></button>
 				<button class="icon" disabled={!i.blob} aria-label="download" onclick={() => { save(i.blob, name(i)); saved[i.id] = true; setTimeout(() => (saved[i.id] = false), 1600); }}><svg viewBox="0 0 24 24" class={['dl', { ok: saved[i.id] }]}><path class="a" pathLength="1" d="M12 4v11M7 10l5 5 5-5" /><path class="t" pathLength="1" d="M6 12l4 4 8-9" /><path d="M5 20h14" /></svg></button>
 				<button class="icon x" aria-label="remove" onclick={() => remove(i)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>

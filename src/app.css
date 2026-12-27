@@ -442,3 +442,11 @@ button, a { touch-action: manipulation; -webkit-user-select: none; user-select: 
 .cols h2 + p, .cols h2 + dl, .cols h2 + .list { margin-top: .75rem; }
 dt, dd, .list li { padding-block: .4rem; }
 .changelog p:not(.meta) { margin: .75rem 0 0; line-height: 1.8; }
+.subnav svg { fill: none; transition: scale .4s var(--spring), rotate .4s var(--spring); }
+.subnav button:is(:hover, [aria-current]) svg { scale: 1.15; rotate: -6deg; translate: none; }
+.folder { display: block; margin: .6rem auto 0; font: .75rem var(--mono); color: var(--soft); }
+.folder:hover { color: var(--strong); }
+.details dl { width: 100%; max-width: 30rem; margin: 1rem auto; grid-template-columns: 7rem 1fr; overflow-y: auto; }
+.details dd { overflow-wrap: anywhere; }
+.details small { text-align: center; }
+@media (max-width: 640px) { .folder.wide { display: none; } }

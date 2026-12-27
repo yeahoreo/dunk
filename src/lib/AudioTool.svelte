@@ -3,6 +3,7 @@
 	import { slide } from 'svelte/transition';
 	import { zipSync } from 'fflate';
 	import { queue } from './queue.svelte.js';
+	import { rename, dropped } from './files.js';
 	import { prefs } from './prefs.svelte.js';
 
 	let { active } = $props();
@@ -15,7 +16,7 @@
 	const done = $derived(items.filter((i) => i.blob));
 	const anim = $derived({ duration: prefs.calm ? 0 : 400 });
 	const size = (b) => (b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' kb' : (b / 1e6).toFixed(1) + ' mb');
-	const name = (i) => i.file.name.replace(/\.\w+$/, '') + (prefs.suffix ? '-dunk' : '') + '.' + i.ext;
+	const name = (i) => rename(prefs.pattern, i.file, items.indexOf(i) + 1, i.ext);
 
 	async function next() {
 		const i = !busy && items.find((i) => !i.blob && !i.error);
@@ -68,7 +69,7 @@
 <svelte:window
 	ondragover={(e) => { e.preventDefault(); over = active; }}
 	ondragleave={(e) => { if (!e.relatedTarget) over = false; }}
-	ondrop={(e) => { e.preventDefault(); over = false; if (active) add(e.dataTransfer.files); }} />
+	ondrop={(e) => { e.preventDefault(); over = false; if (active) dropped(e.dataTransfer).then(add); }} />
 
 <div class="tool">
 	<section>
