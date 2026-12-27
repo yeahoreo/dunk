@@ -8,6 +8,7 @@
 	import SubNav from '../lib/SubNav.svelte';
 	import Updates from '../lib/Updates.svelte';
 	import Select from '../lib/Select.svelte';
+	import PdfTool from '../lib/PdfTool.svelte';
 	import AudioTool from '../lib/AudioTool.svelte';
 	import Tool from '../lib/Tool.svelte';
 	import { prefs, defaults } from '../lib/prefs.svelte.js';
@@ -22,7 +23,7 @@
 		['is there a size limit?', 'no fixed one, but phones can run out of memory and very large images are scaled down.']
 	];
 	let tab = $state('images'), part = $state('overview'), asked = $state(-1), showQueue = $state(false);
-	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress]);
+	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress, ...queue.pdf]);
 	const waiting = $derived(jobs.filter((j) => !j.ready && !j.error).length);
 	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
 	const read = () => (view = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'convert');
@@ -89,12 +90,13 @@
 		<div class={['view', { on: view === 'convert' }]}>
 			<header class="top">
 				<h1>convert<span class="wide">&nbsp;{kind}</span></h1>
-				<div class="seg two" style="--n:{kind === 'audio' ? 1 : 0};--c:2">
-					{#each ['images', 'audio'] as k}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{k}</button>{/each}
+				<div class="seg two" style="--n:{['images', 'audio', 'pdf'].indexOf(kind)};--c:3">
+					{#each ['images', 'audio', 'pdf'] as k}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{k}</button>{/each}
 				</div>
 			</header>
 			<div class={['sub', { on: kind === 'images' }]}><Tool mode="convert" active={view === 'convert' && kind === 'images'} /></div>
 			<div class={['sub', { on: kind === 'audio' }]}><AudioTool active={view === 'convert' && kind === 'audio'} /></div>
+			<div class={['sub', { on: kind === 'pdf' }]}><PdfTool active={view === 'convert' && kind === 'pdf'} /></div>
 		</div>
 		<div class={['view', { on: view === 'compress' }]}>
 			<h1>compress images</h1>
@@ -158,7 +160,7 @@
 </section>
 <section class={{ on: part === 'formats' }}>
 <h2>formats</h2>
-			<dl><dt>jpg</dt><dd>photos, no transparency</dd><dt>png</dt><dd>sharp graphics, keeps transparency</dd><dt>webp</dt><dd>small files, keeps transparency</dd><dt>avif</dt><dd>smaller still, slower to make</dd><dt>heic, svg</dt><dd>can be converted from</dd><dt>audio</dt><dd>mp3, wav and ogg out, plus m4a and flac in</dd></dl>
+			<dl><dt>jpg</dt><dd>photos, no transparency</dd><dt>png</dt><dd>sharp graphics, keeps transparency</dd><dt>webp</dt><dd>small files, keeps transparency</dd><dt>avif</dt><dd>smaller still, slower to make</dd><dt>heic, svg</dt><dd>can be converted from</dd><dt>audio</dt><dd>mp3, wav and ogg out, plus m4a and flac in</dd><dt>pdf</dt><dd>merge, split, turn into jpg or shrink</dd></dl>
 </section>
 <section class={{ on: part === 'tips' }}>
 <h2>converting</h2>

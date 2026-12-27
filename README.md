@@ -6,6 +6,7 @@ convert and compress images in your browser. nothing gets uploaded.
 - png, jpg, webp and avif, plus heic and svg input
 - images to a single pdf
 - audio to mp3, wav or ogg
+- merge, split, shrink pdfs or turn them into jpg
 - quality and optional resize
 - warm or oled black theme
 - download one by one or as a zip

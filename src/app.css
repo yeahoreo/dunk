@@ -450,3 +450,19 @@ dt, dd, .list li { padding-block: .4rem; }
 .details dd { overflow-wrap: anywhere; }
 .details small { text-align: center; }
 @media (max-width: 640px) { .folder.wide { display: none; } }
+/* the mode switch belongs to the title, not the options column */
+.top { justify-content: flex-start; gap: 1.25rem; }
+.top .seg { grid-template-columns: repeat(3, 4.75rem); }
+.top .seg::before { width: 4.75rem; }
+.row.stack { flex-direction: column; align-items: stretch; gap: .5rem; padding-bottom: .5rem; }
+.tool .row.stack .seg { grid-template-columns: repeat(4, 1fr); }
+.tool .row.stack .seg::before { width: calc((100% - 4px) / 4); }
+section h2 { margin: 1.5rem 0 0; }
+@media (max-width: 640px) {
+	.top { justify-content: space-between; gap: .5rem; }
+	.top .seg { grid-template-columns: repeat(3, 3.6rem); }
+	.top .seg::before { width: 3.6rem; }
+	#pages { font-size: 16px; }
+}
+@media (max-width: 360px) { .top .seg { grid-template-columns: repeat(3, 3.1rem); } .top .seg::before { width: 3.1rem; } .top h1 { font-size: 1.25rem; } }
+@media (max-width: 640px) { .label small { white-space: normal; } .row .seg { flex: none; } .tool .row { flex-wrap: wrap; row-gap: .4rem; padding-block: .4rem; } }
