@@ -119,3 +119,15 @@ li.busy::after { opacity: 1; scale: .85 1; transition: scale 2.5s var(--ease), o
 .tool .drop::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--c); border-radius: inherit; --g: linear-gradient(#000 0 0); mask: var(--g) 0 0, var(--g) 100% 0, var(--g) 0 100%, var(--g) 100% 100%; mask-size: 22px 22px; mask-repeat: no-repeat; transition: mask-size .45s var(--ease), border-color .3s; }
 .tool .drop:hover::before { mask-size: 32px 32px; }
 .tool .drop.over::before { mask-size: 48px 48px; }
+/* logo and rail icons */
+nav b { display: flex; align-items: center; gap: .5rem; }
+nav b svg { width: 1.6rem; height: 1.6rem; }
+.cookie { transition: translate .5s var(--spring); }
+nav b:hover .cookie { translate: 0 3px; }
+nav circle { fill: var(--bg); }
+.k1, .k2, .tittle { transition: translate .45s var(--spring); }
+nav a:is(:hover, :focus-visible, [aria-current]) .k1 { translate: 6px 0; }
+nav a:is(:hover, :focus-visible, [aria-current]) .k2 { translate: -6px 0; }
+nav a:is(:hover, :focus-visible) .tittle { translate: 0 -1.5px; }
+nav svg { stroke-linecap: round; }
+nav b circle + path { stroke-width: 2.2; }

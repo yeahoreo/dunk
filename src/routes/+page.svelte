@@ -26,10 +26,16 @@
 
 <div class="app">
 	<nav>
-		<b>dunk</b>
+		<b><svg viewBox="0 0 24 24" aria-hidden="true"><g class="cookie"><circle cx="12" cy="9" r="6.5"/><path d="M10 7h.01M14 9h.01M11 11h.01"/></g><path d="M3 16q2.25-2 4.5 0t4.5 0t4.5 0t4.5 0"/></svg>dunk</b>
 		{#each views as v}
 			<a href="#{v}" aria-current={view === v ? 'page' : undefined}>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path class="shaft" d="M4 12h16" /><path class="head" pathLength="1" d="M14 6l6 6-6 6" /></svg>{v}
+				<svg viewBox="0 0 24 24" aria-hidden="true">{#if v === 'settings'}
+					<path d="M4 8h16M4 16h16" /><circle class="k1" cx="9" cy="8" r="2.2" /><circle class="k2" cx="15" cy="16" r="2.2" />
+				{:else if v === 'about'}
+					<circle cx="12" cy="12" r="8" /><path d="M12 11v5" /><path class="tittle" d="M12 8h.01" />
+				{:else}
+					<path class="shaft" d="M4 12h16" /><path class="head" pathLength="1" d="M14 6l6 6-6 6" />
+				{/if}</svg>{v}
 			</a>
 		{/each}
 	</nav>
