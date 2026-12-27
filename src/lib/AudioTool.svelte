@@ -3,6 +3,8 @@
 	import { slide } from 'svelte/transition';
 	import { zipSync } from 'fflate';
 	import { queue } from './queue.svelte.js';
+	import Info from './Info.svelte';
+	import Stats from './Stats.svelte';
 	import { prefs } from './prefs.svelte.js';
 
 	let { active } = $props();
@@ -104,5 +106,7 @@
 			</div>
 		</div>
 		{#if items.length > 1}<button class="all" transition:slide={anim} disabled={!done.length} onclick={zip}>download {done.length} as zip</button>{/if}
+		<Stats {items} />
 	</aside>
+	<div class={['more', { gone: items.length }]}><div><Info kind={'audio'} /></div></div>
 </div>

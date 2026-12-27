@@ -13,6 +13,7 @@
 	const views = ['convert', 'compress', 'updates', 'settings', 'about'];
 	const tabs = views.filter((v) => v !== 'updates');
 	const log = [
+		['3.4', 'guides, batch totals, questions and what is coming next'],
 		['3.3', 'tidier settings and fixes for iphone and safari'],
 		['3.2', 'updates page, a shared queue and a layout made for phones'],
 		['3.1', 'more settings, accent colours, and the logo takes you home'],
@@ -23,7 +24,15 @@
 		['1.1', 'compress tab, side rail and oled theme'],
 		['1.0', 'convert png, jpg and webp in your browser']
 	];
-	let showQueue = $state(false);
+	const next = ['crop, rotate, flip and watermark', 'rename patterns and folder drop', 'pdf merge, split and compress', 'audio trim', 'video and gif'];
+	const faq = [
+		['are my files uploaded?', 'no. everything is converted in your browser.'],
+		['why did my file get bigger?', 'some formats hold more data. a jpg saved as png usually grows, and so does audio saved as wav.'],
+		['what happens to photo metadata?', 'newly made images drop it, including location.'],
+		['does it work offline?', 'yes, after one visit. some converters need to be used once while online.'],
+		['is there a size limit?', 'no fixed one, but phones can run out of memory and very large images are scaled down.']
+	];
+	let asked = $state(-1), showQueue = $state(false);
 	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress]);
 	const waiting = $derived(jobs.filter((j) => !j.ready && !j.error).length);
 	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
@@ -135,9 +144,18 @@
 </div>
 <div class={['view page', { on: view === 'updates' }]}>
 			<h1>updates</h1>
+			<div class="cols two">
+			<section>
+			<h2>released</h2>
 			<ol class="log">
 				{#each log as [v, text]}<li><b>{v}</b><p>{text}</p></li>{/each}
 			</ol>
+			</section>
+			<section>
+			<h2>coming next</h2>
+			<ol class="log">{#each next as t}<li><b>soon</b><p>{t}</p></li>{/each}</ol>
+			</section>
+			</div>
 		</div>
 		<div class={['view page', { on: view === 'about' }]}>
 			<h1>about</h1>
@@ -154,6 +172,15 @@
 			<dl><dt>jpg</dt><dd>photos, no transparency</dd><dt>png</dt><dd>sharp graphics, keeps transparency</dd><dt>webp</dt><dd>small files, keeps transparency</dd><dt>avif</dt><dd>smaller still, slower to make</dd><dt>heic, svg</dt><dd>can be converted from</dd><dt>audio</dt><dd>mp3, wav and ogg out, plus m4a and flac in</dd></dl>
 			<h2 class="wide">shortcuts</h2>
 			<dl class="wide"><dt>1 to 5</dt><dd>switch pages</dd><dt>o</dt><dd>pick files</dd><dt>ctrl v</dt><dd>paste an image</dd><dt>esc</dt><dd>close compare</dd></dl>
+			</section>
+			<section>
+			<h2>questions</h2>
+			{#each faq as [q, a], n}
+				<div class={['faq', { open: asked === n }]}>
+					<button aria-expanded={asked === n} onclick={() => (asked = asked === n ? -1 : n)}>{q}<i></i></button>
+					<div><p>{a}</p></div>
+				</div>
+			{/each}
 			</section>
 			</div>
 		</div>
