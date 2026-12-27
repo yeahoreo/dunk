@@ -1,4 +1,5 @@
 <script>
+	import { decode, toPdf, isHeic, isSvg } from './decode.js';
 	import Roll from './Roll.svelte';
 	import Count from './Count.svelte';
 	import { prefs } from './prefs.svelte.js';
@@ -7,7 +8,8 @@
 	import { slide } from 'svelte/transition';
 	import { zipSync } from 'fflate';
 
-	const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+	const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif' };
+	const takes = (f) => Object.values(types).includes(f.type) || (mode === 'convert' && (isHeic(f) || isSvg(f)));
 	let { mode, active } = $props();
 	const resize = $derived(prefs.resize), max = $derived(prefs.max);
 	const small = $derived(mode === 'compress');
@@ -20,21 +22,34 @@
 	const change = (i) => Math.round((i.blob.size / i.file.size - 1) * 100);
 
 	// one file at a time keeps memory low; stale results are thrown away
-	function next() {
+	async function next() {
 		if (busy) return;
 		const i = items.find((i) => !i.blob && !i.error);
 		if (!i) return;
 		busy = true;
-		worker.postMessage({ id: i.id + ':' + i.v, file: i.file, type: small ? i.file.type : types[i.to || prefs.format], q, small, max: resize ? max : 0, fill: prefs.fill });
+		if (!i.src) {
+			try {
+				if (isHeic(i.file) || isSvg(i.file)) {
+					i.src = await decode(i.file);
+					URL.revokeObjectURL(i.url);
+					i.url = URL.createObjectURL(i.src);
+				} else i.src = i.file;
+			} catch {
+				i.error = true;
+				busy = false;
+				return next();
+			}
+		}
+		worker.postMessage({ id: i.id + ':' + i.v, file: $state.snapshot(i.src), type: small ? i.file.type : types[i.to || prefs.format], q, small, max: resize ? max : 0, fill: prefs.fill });
 	}
 	function redo() {
 		for (const i of items) { i.v++; i.blob = null; i.error = false; }
 		next();
 	}
 	function add(list) {
-		skipped = [...list].filter((f) => !Object.values(types).includes(f.type)).length;
+		skipped = [...list].filter((f) => !takes(f)).length;
 		for (const file of list)
-			if (Object.values(types).includes(file.type))
+			if (takes(file))
 				items.push({ id: ++seq, v: 0, file, url: URL.createObjectURL(file), blob: null, error: false, to: '' });
 		next();
 	}
@@ -68,6 +83,10 @@
 			files[n] = [new Uint8Array(await i.blob.arrayBuffer()), { level: 0 }];
 		}
 		save(new Blob([zipSync(files)], { type: 'application/zip' }), 'dunk.zip');
+	}
+
+	async function pdf() {
+		save(await toPdf(done.map((i) => i.blob)), 'dunk.pdf');
 	}
 
 	onMount(() => {
@@ -104,11 +123,11 @@
 	<button class={['drop', { over }]} onclick={() => input.click()}>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 15V4M7 9l5-5 5 5" /><path d="M4 15v5h16v-5" /></svg>
 		<span>drop images or click to pick</span>
-		<small>png, jpg or webp. paste works too</small>
+		<small>{small ? 'png, jpg, webp or avif' : 'png, jpg, webp, avif, heic or svg'}. paste works too</small>
 	</button>
-	<input bind:this={input} type="file" multiple accept={Object.values(types).join()} hidden onchange={() => { add(input.files); input.value = ''; }} />
+	<input bind:this={input} type="file" multiple accept={Object.values(types).join() + (small ? '' : ',.heic,.heif,.svg')} hidden onchange={() => { add(input.files); input.value = ''; }} />
 
-	<p class={['note', { show: skipped }]} aria-live="polite">{skipped ? `skipped ${skipped}, only png, jpg and webp for now` : ''}</p>
+	<p class={['note', { show: skipped }]} aria-live="polite">{skipped ? `skipped ${skipped}, that format isn't supported here` : ''}</p>
 	<ul>
 		{#each items as i (i.id)}
 			<li class={{ busy: !i.blob && !i.error }} animate:flip={{ duration: prefs.calm ? 0 : 300 }} transition:slide={{ duration: prefs.calm ? 0 : 400 }}>
@@ -150,7 +169,7 @@
 <aside>
 	{#if !small}
 	<div class="row"><span class="label">convert to</span>
-		<div class="seg" style="--n:{Object.keys(types).indexOf(prefs.format)};--c:3">
+		<div class="seg" style="--n:{Object.keys(types).indexOf(prefs.format)};--c:4">
 			{#each Object.keys(types) as t}<button aria-pressed={prefs.format === t} onclick={() => (prefs.format = t)}>{t}</button>{/each}
 		</div>
 	</div>
@@ -172,6 +191,9 @@
 
 	{#if items.length > 1}
 		<button class="all" transition:slide={{ duration: prefs.calm ? 0 : 400 }} disabled={done.length === 0} onclick={zip}>download {done.length} as zip</button>
+	{/if}
+	{#if !small && done.length}
+		<button class="clear" transition:slide onclick={pdf}>save as one pdf</button>
 	{/if}
 </aside>
 </div>

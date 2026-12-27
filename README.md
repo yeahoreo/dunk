@@ -1,8 +1,10 @@
 # dunk
 
-convert and compress png, jpg and webp images in your browser. nothing gets uploaded.
+convert and compress images in your browser. nothing gets uploaded.
 
 - several files at once, drag and drop, click or paste
+- png, jpg, webp and avif, plus heic and svg input
+- images to a single pdf
 - quality and optional resize
 - warm or oled black theme
 - download one by one or as a zip

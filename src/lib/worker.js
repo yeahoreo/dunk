@@ -15,8 +15,8 @@ onmessage = async ({ data: { id, file, type, q, max, fill, small } }) => {
 			const px = x.getImageData(0, 0, c.width, c.height).data;
 			blob = new Blob([UPNG.encode([px.buffer], c.width, c.height, q >= 100 ? 0 : Math.round(16 + q * 2.4))], { type });
 		} else blob = await c.convertToBlob({ type, quality: q / 100 });
-		if (blob.type !== type) { // safari has no webp export
-			const { encode } = await import('@jsquash/webp');
+		if (blob.type !== type) { // no canvas avif export, and no webp in safari
+			const { encode } = type === 'image/avif' ? await import('@jsquash/avif') : await import('@jsquash/webp');
 			blob = new Blob([await encode(x.getImageData(0, 0, c.width, c.height), { quality: q })], { type });
 		}
 		if (small && !max && blob.size >= file.size) blob = file;
