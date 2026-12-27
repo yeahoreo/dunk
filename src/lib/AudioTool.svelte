@@ -5,7 +5,9 @@
 	import { prefs } from './prefs.svelte.js';
 
 	let { active } = $props();
-	let items = $state([]), format = $state('mp3'), level = $state(1), over = $state(false), input, worker, run = 0, seq = 0, busy = false;
+	let items = $state([]), over = $state(false), input, worker, run = 0, seq = 0, busy = false;
+	const format = $derived(prefs.aformat), level = $derived(prefs.alevel);
+	$effect(() => { prefs.aformat; prefs.alevel; const t = setTimeout(() => worker && redo(), 50); return () => clearTimeout(t); });
 	const done = $derived(items.filter((i) => i.blob));
 	const anim = $derived({ duration: prefs.calm ? 0 : 400 });
 	const size = (b) => (b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' kb' : (b / 1e6).toFixed(1) + ' mb');
@@ -51,7 +53,7 @@
 		worker.onmessage = ({ data }) => {
 			const [id, job] = data.id;
 			const i = items.find((i) => i.id === id);
-			if (i && job === run) { i.blob = data.blob ?? null; i.error = !!data.error; }
+			if (i && job === run) { i.blob = data.blob ?? null; i.error = !!data.error; if (prefs.autosave && i.blob && !i.auto) { i.auto = true; save(i.blob, name(i)); } }
 			busy = false;
 			next();
 		};
@@ -89,12 +91,12 @@
 	<aside>
 		<div class="row"><span class="label">convert to</span>
 			<div class="seg" style="--n:{['mp3', 'wav', 'ogg'].indexOf(format)};--c:3">
-				{#each ['mp3', 'wav', 'ogg'] as f}<button aria-pressed={format === f} onclick={() => { format = f; redo(); }}>{f}</button>{/each}
+				{#each ['mp3', 'wav', 'ogg'] as f}<button aria-pressed={format === f} onclick={() => (prefs.aformat = f)}>{f}</button>{/each}
 			</div>
 		</div>
 		<div class="row"><span class="label">quality<small>{format === 'wav' ? 'wav is lossless' : 'higher is bigger'}</small></span>
 			<div class="seg" style="--n:{level};--c:3">
-				{#each ['low', 'mid', 'high'] as l, n}<button disabled={format === 'wav'} aria-pressed={level === n} onclick={() => { level = n; redo(); }}>{l}</button>{/each}
+				{#each ['low', 'mid', 'high'] as l, n}<button disabled={format === 'wav'} aria-pressed={level === n} onclick={() => (prefs.alevel = n)}>{l}</button>{/each}
 			</div>
 		</div>
 		{#if items.length > 1}<button class="all" transition:slide={anim} disabled={!done.length} onclick={zip}>download {done.length} as zip</button>{/if}

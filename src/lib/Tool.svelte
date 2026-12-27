@@ -95,7 +95,7 @@
 		worker.onmessage = ({ data }) => {
 			const [id, v] = data.id.split(':').map(Number);
 			const i = items.find((i) => i.id === id);
-			if (i && i.v === v) { i.blob = data.blob ?? null; i.error = !!data.error; }
+			if (i && i.v === v) { i.blob = data.blob ?? null; i.error = !!data.error; if (prefs.autosave && i.blob && !i.auto) { i.auto = true; save(i.blob, name(i)); } }
 			busy = false;
 			next();
 		};

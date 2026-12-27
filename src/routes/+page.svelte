@@ -12,8 +12,22 @@
 	const views = ['convert', 'compress', 'settings', 'about'];
 	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
 	const read = () => (view = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'convert');
+	let file;
+	function exportPrefs() {
+		const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(prefs)])), download: 'dunk-settings.json' });
+		a.click();
+	}
+	async function importPrefs() {
+		try {
+			const data = JSON.parse(await file.files[0].text());
+			for (const k in defaults) if (typeof data[k] === typeof defaults[k]) prefs[k] = data[k];
+		} catch {}
+		file.value = '';
+	}
+	let cleared = $state(false);
 	onMount(() => {
 		try { Object.assign(prefs, JSON.parse(localStorage.dunk)); } catch {}
+		if (!location.hash && views.includes(prefs.start)) history.replaceState(null, '', '#' + prefs.start);
 		read();
 		if (import.meta.env.PROD) { navigator.serviceWorker?.register('/sw.js'); navigator.serviceWorker?.ready.then((r) => r.active.postMessage(['/', ...performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin))])); }
 		ready = true;
@@ -22,7 +36,7 @@
 		if (!ready) return;
 		localStorage.dunk = JSON.stringify(prefs);
 		document.documentElement.dataset.theme = prefs.theme;
-		document.documentElement.dataset.calm = prefs.calm;
+		Object.assign(document.documentElement.dataset, { calm: prefs.calm, accent: prefs.accent, texture: prefs.texture, sharp: prefs.sharp });
 	});
 </script>
 
@@ -35,7 +49,7 @@
 
 <div class="app">
 	<nav style="--i:{views.indexOf(view)}">
-		<b><svg viewBox="0 0 24 24" aria-hidden="true"><g class="cookie"><circle cx="12" cy="9" r="6.5"/><path d="M10 7h.01M14 9h.01M11 11h.01"/></g><path d="M3 16q2.25-2 4.5 0t4.5 0t4.5 0t4.5 0"/></svg>dunk</b>
+		<b><a class="brand" href="#convert"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="cookie"><circle cx="12" cy="9" r="6.5"/><path d="M10 7h.01M14 9h.01M11 11h.01"/></g><path d="M3 16q2.25-2 4.5 0t4.5 0t4.5 0t4.5 0"/></svg>dunk</a></b>
 		{#each views as v}
 			<a href="#{v}" aria-current={view === v ? 'page' : undefined}>
 				{#if v === 'convert'}<svg class="tab" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-4-4M19 16H6l4 4" /></svg>{/if}
@@ -88,6 +102,23 @@
 			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>reduce motion<small>turns animations off</small></span><button class="switch" role="switch" aria-label="reduce motion" aria-checked={prefs.calm} onclick={() => (prefs.calm = !prefs.calm)}></button></div>
 			<button class="clear" onclick={() => { if (sure) Object.assign(prefs, defaults); sure = !sure; }} onblur={() => (sure = false)}>{sure ? 'click again to reset' : 'reset settings'}</button>
 			</section>
+<section>
+<h2>audio</h2>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17V5l9-2v12M10 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>default format</span><div class="seg" style="--n:{['mp3', 'wav', 'ogg'].indexOf(prefs.aformat)};--c:3">{#each ['mp3', 'wav', 'ogg'] as o, n}<button aria-pressed={prefs.aformat === o} onclick={() => (prefs.aformat = o)}>{o}</button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>quality</span><div class="seg" style="--n:{[0, 1, 2].indexOf(prefs.alevel)};--c:3">{#each [0, 1, 2] as o, n}<button aria-pressed={prefs.alevel === o} onclick={() => (prefs.alevel = o)}>{['low', 'mid', 'high'][n]}</button>{/each}</div></div>
+<h2>behaviour</h2>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>auto download<small>save each file when ready</small></span><button class="switch" role="switch" aria-label="auto download" aria-checked={prefs.autosave} onclick={() => (prefs.autosave = !prefs.autosave)}></button></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>open on</span><div class="seg" style="--n:{['convert', 'compress'].indexOf(prefs.start)};--c:2">{#each ['convert', 'compress'] as o, n}<button aria-pressed={prefs.start === o} onclick={() => (prefs.start = o)}>{o}</button>{/each}</div></div>
+</section>
+<section>
+<h2>style</h2>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c3 0 0-4 3-5s5 0 5-3c0-5-4-8-8-8"/></svg>accent</span><div class="swatches">{#each ['cream', 'mint', 'sky', 'clay', 'rose'] as c}<button class="sw {c}" aria-label={c} aria-pressed={prefs.accent === c} onclick={() => (prefs.accent = c)}></button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/></svg>halftone dots<small>on the drop zone</small></span><button class="switch" role="switch" aria-label="halftone dots" aria-checked={prefs.texture} onclick={() => (prefs.texture = !prefs.texture)}></button></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5h14"/></svg>sharp corners<small>square everything off</small></span><button class="switch" role="switch" aria-label="sharp corners" aria-checked={prefs.sharp} onclick={() => (prefs.sharp = !prefs.sharp)}></button></div>
+<h2>data</h2>
+<div class="btns"><button onclick={exportPrefs}>export</button><button onclick={() => file.click()}>import</button><button onclick={async () => { await caches?.delete('dunk'); cleared = true; }}>{cleared ? 'cache cleared' : 'clear offline cache'}</button></div>
+<input bind:this={file} type="file" accept=".json" hidden onchange={importPrefs} />
+</section>
 			</div>
 		</div>
 		<div class={['view page', { on: view === 'about' }]}>
