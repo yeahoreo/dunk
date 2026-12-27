@@ -1,0 +1,21 @@
+onmessage = async ({ data: { id, file, type, q, max, fill } }) => {
+	try {
+		const img = await createImageBitmap(file);
+		// phones cap canvas area at about 16.7 megapixels
+		const s = Math.min(1, max ? max / Math.max(img.width, img.height) : 1, Math.sqrt(16e6 / (img.width * img.height)));
+		const c = new OffscreenCanvas(Math.round(img.width * s) || 1, Math.round(img.height * s) || 1);
+		const x = c.getContext('2d');
+		if (type === 'image/jpeg') { x.fillStyle = fill; x.fillRect(0, 0, c.width, c.height); }
+		x.imageSmoothingQuality = 'high';
+		x.drawImage(img, 0, 0, c.width, c.height);
+		img.close();
+		let blob = await c.convertToBlob({ type, quality: q / 100 });
+		if (blob.type !== type) { // safari has no webp export
+			const { encode } = await import('@jsquash/webp');
+			blob = new Blob([await encode(x.getImageData(0, 0, c.width, c.height), { quality: q })], { type });
+		}
+		postMessage({ id, blob });
+	} catch {
+		postMessage({ id, error: true });
+	}
+};
