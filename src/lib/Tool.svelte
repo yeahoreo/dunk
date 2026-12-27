@@ -5,8 +5,6 @@
 	import Count from './Count.svelte';
 	import { queue } from './queue.svelte.js';
 	import Editor from './Editor.svelte';
-	import Info from './Info.svelte';
-	import Stats from './Stats.svelte';
 	import { prefs } from './prefs.svelte.js';
 	import { flip } from 'svelte/animate';
 	import { onMount } from 'svelte';
@@ -217,7 +215,5 @@
 			</div>
 		</div>
 	{/if}
-	<Stats {items} />
 	</aside>
-	<div class={['more', { gone: items.length }]}><div><Info kind={small ? 'compress' : 'images'} /></div></div>
 </div>

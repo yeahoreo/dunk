@@ -5,6 +5,8 @@
 	import { onMount } from 'svelte';
 	import Roll from '../lib/Roll.svelte';
 	import { queue } from '../lib/queue.svelte.js';
+	import SubNav from '../lib/SubNav.svelte';
+	import Updates from '../lib/Updates.svelte';
 	import Select from '../lib/Select.svelte';
 	import AudioTool from '../lib/AudioTool.svelte';
 	import Tool from '../lib/Tool.svelte';
@@ -12,20 +14,6 @@
 
 	const views = ['convert', 'compress', 'updates', 'settings', 'about'];
 	const tabs = views.filter((v) => v !== 'updates');
-	const log = [
-		['3.5', 'crop, rotate, flip and watermark'],
-		['3.4', 'guides, batch totals, questions and what is coming next'],
-		['3.3', 'tidier settings and fixes for iphone and safari'],
-		['3.2', 'updates page, a shared queue and a layout made for phones'],
-		['3.1', 'more settings, accent colours, and the logo takes you home'],
-		['3.0', 'audio to mp3, wav and ogg, plus themed dropdowns'],
-		['2.0', 'heic, avif and svg, and images to one pdf'],
-		['1.4', 'phone tab bar and fuller settings'],
-		['1.2', 'compare view, per-file format and offline support'],
-		['1.1', 'compress tab, side rail and oled theme'],
-		['1.0', 'convert png, jpg and webp in your browser']
-	];
-	const next = ['rename patterns and folder drop', 'pdf merge, split and compress', 'audio trim', 'video and gif'];
 	const faq = [
 		['are my files uploaded?', 'no. everything is converted in your browser.'],
 		['why did my file get bigger?', 'some formats hold more data. a jpg saved as png usually grows, and so does audio saved as wav.'],
@@ -33,7 +21,7 @@
 		['does it work offline?', 'yes, after one visit. some converters need to be used once while online.'],
 		['is there a size limit?', 'no fixed one, but phones can run out of memory and very large images are scaled down.']
 	];
-	let asked = $state(-1), showQueue = $state(false);
+	let tab = $state('images'), part = $state('overview'), asked = $state(-1), showQueue = $state(false);
 	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress]);
 	const waiting = $derived(jobs.filter((j) => !j.ready && !j.error).length);
 	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
@@ -109,8 +97,10 @@
 		</div>
 		<div class={['view page', { on: view === 'settings' }]}>
 			<h1>settings</h1>
-			<div class="cols">
-<section>
+			<div class="split">
+<SubNav items={['images', 'look', 'audio', 'files']} bind:value={tab} />
+<div class="cols one">
+<section class={{ on: tab === 'images' }}>
 <h2>images</h2>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>default format</span><Select label="default format" bind:value={prefs.format} options={['jpg', 'png', 'webp', 'avif']} /></div>
 <div class="row"><label for="sq"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4"/></svg>convert quality</label><input id="sq" type="range" min="10" max="100" bind:value={prefs.q} /><output><Roll value={prefs.q} /></output></div>
@@ -118,7 +108,7 @@
 <div class="row"><label for="sb"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4s6 6.5 6 10.5a6 6 0 0 1-12 0C6 10.500 12 4 12 4z"/></svg>jpg background</label><input id="sb" type="color" bind:value={prefs.fill} /></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg>resize by default<small>longest side, set on the tool page</small></span><button class="switch" role="switch" aria-label="resize by default" aria-checked={prefs.resize} onclick={() => (prefs.resize = !prefs.resize)}></button></div>
 </section>
-<section>
+<section class={{ on: tab === 'look' }}>
 <h2>look</h2>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/></svg>theme</span>
 				<div class="seg" style="--n:{prefs.theme === 'oled' ? 1 : 0};--c:2">
@@ -130,10 +120,12 @@
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5h14"/></svg>sharp corners<small>square everything off</small></span><button class="switch" role="switch" aria-label="sharp corners" aria-checked={prefs.sharp} onclick={() => (prefs.sharp = !prefs.sharp)}></button></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>reduce motion<small>turns animations off</small></span><button class="switch" role="switch" aria-label="reduce motion" aria-checked={prefs.calm} onclick={() => (prefs.calm = !prefs.calm)}></button></div>
 </section>
-<section>
+<section class={{ on: tab === 'audio' }}>
 <h2>audio</h2>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17V5l9-2v12M10 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>default format</span><div class="seg" style="--n:{['mp3', 'wav', 'ogg'].indexOf(prefs.aformat)};--c:3">{#each ['mp3', 'wav', 'ogg'] as o, n}<button aria-pressed={prefs.aformat === o} onclick={() => (prefs.aformat = o)}>{o}</button>{/each}</div></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>quality</span><div class="seg" style="--n:{[0, 1, 2].indexOf(prefs.alevel)};--c:3">{#each [0, 1, 2] as o, n}<button aria-pressed={prefs.alevel === o} onclick={() => (prefs.alevel = o)}>{['low', 'mid', 'high'][n]}</button>{/each}</div></div>
+</section>
+<section class={{ on: tab === 'files' }}>
 <h2>files</h2>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8l8 7-8 7H4z"/></svg>add -dunk to names<small>keeps originals apart</small></span><button class="switch" role="switch" aria-label="add -dunk to names" aria-checked={prefs.suffix} onclick={() => (prefs.suffix = !prefs.suffix)}></button></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>auto download<small>save each file when ready</small></span><button class="switch" role="switch" aria-label="auto download" aria-checked={prefs.autosave} onclick={() => (prefs.autosave = !prefs.autosave)}></button></div>
@@ -143,46 +135,48 @@
 </section>
 </div>
 </div>
-<div class={['view page', { on: view === 'updates' }]}>
-			<h1>updates</h1>
-			<div class="cols two">
-			<section>
-			<h2>released</h2>
-			<ol class="log">
-				{#each log as [v, text]}<li><b>{v}</b><p>{text}</p></li>{/each}
-			</ol>
-			</section>
-			<section>
-			<h2>coming next</h2>
-			<ol class="log">{#each next as t}<li><b>soon</b><p>{t}</p></li>{/each}</ol>
-			</section>
-			</div>
+</div>
+		<div class={['view', { on: view === 'updates' }]}>
+			<Updates />
 		</div>
 		<div class={['view page', { on: view === 'about' }]}>
 			<h1>about</h1>
-			<div class="cols">
-			<section>
-			<h2>how it works</h2>
+			<div class="split">
+			<SubNav items={['overview', 'formats', 'tips', 'questions', 'shortcuts']} bind:value={part} />
+			<div class="cols one">
+<section class={{ on: part === 'overview' }}>
+<h2>how it works</h2>
 			<p>your browser reads each image, redraws it and saves it in the format you pick, one file at a time.</p>
 			<h2>privacy</h2>
 			<p>nothing gets uploaded. new files drop location and other photo metadata, unless compress keeps your original because it was already smaller.</p>
 			<p><a href="https://github.com/yeahoreo/dunk" target="_blank" rel="noreferrer">source on github</a> · <a href="#updates">what’s new</a></p>
-			</section>
-			<section>
-			<h2>formats</h2>
+</section>
+<section class={{ on: part === 'formats' }}>
+<h2>formats</h2>
 			<dl><dt>jpg</dt><dd>photos, no transparency</dd><dt>png</dt><dd>sharp graphics, keeps transparency</dd><dt>webp</dt><dd>small files, keeps transparency</dd><dt>avif</dt><dd>smaller still, slower to make</dd><dt>heic, svg</dt><dd>can be converted from</dd><dt>audio</dt><dd>mp3, wav and ogg out, plus m4a and flac in</dd></dl>
-			<h2 class="wide">shortcuts</h2>
-			<dl class="wide"><dt>1 to 5</dt><dd>switch pages</dd><dt>o</dt><dd>pick files</dd><dt>ctrl v</dt><dd>paste an image</dd><dt>esc</dt><dd>close compare</dd></dl>
-			</section>
-			<section>
-			<h2>questions</h2>
-			{#each faq as [q, a], n}
+</section>
+<section class={{ on: part === 'tips' }}>
+<h2>converting</h2>
+<ul class="list"><li>drop or pick files, choose a format, download one, a zip or a pdf</li><li>each file can have its own format</li><li>click a finished thumbnail to compare</li><li>paste a screenshot with ctrl v</li></ul>
+<h2>compressing</h2>
+<ul class="list"><li>resize for the biggest savings</li><li>png shrinks by using fewer colours</li><li>files that would grow are left alone</li></ul>
+<h2>audio</h2>
+<ul class="list"><li>wav cannot restore lost quality</li><li>high mp3 is 320 kbps</li><li>long files need a lot of memory</li></ul>
+</section>
+<section class={{ on: part === 'questions' }}>
+<h2>questions</h2>
+{#each faq as [q, a], n}
 				<div class={['faq', { open: asked === n }]}>
 					<button aria-expanded={asked === n} onclick={() => (asked = asked === n ? -1 : n)}>{q}<i></i></button>
 					<div><p>{a}</p></div>
 				</div>
 			{/each}
-			</section>
+</section>
+<section class={{ on: part === 'shortcuts' }}>
+<h2>shortcuts</h2>
+			<dl><dt>1 to 5</dt><dd>switch pages</dd><dt>o</dt><dd>pick files</dd><dt>ctrl v</dt><dd>paste an image</dd><dt>esc</dt><dd>close compare or editor</dd></dl>
+</section>
+</div>
 			</div>
 		</div>
 	</main>
