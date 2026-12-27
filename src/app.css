@@ -187,3 +187,23 @@ nav .tab { display: none; }
 .cols h2 + .row { min-height: 3rem; padding: .25rem 0 .6rem; align-items: center; }
 .cols h2 + p, .cols h2 + dl { margin-top: .25rem; }
 @media (max-width: 420px) { .tool .seg { grid-template-columns: repeat(var(--c), 2.9rem); } .tool .seg::before { width: 2.9rem; } }
+.cols h2 { margin-bottom: .6rem; }
+.pick { position: relative; }
+.pick > button { display: flex; align-items: center; justify-content: space-between; gap: .3rem; min-width: 5.25rem; padding: .3rem .4rem .3rem .7rem; font: .75rem var(--mono); background: var(--s1); border: 1px solid var(--line); border-radius: 10px; }
+.pick svg { width: .9rem; height: .9rem; transition: rotate .4s var(--spring); }
+.pick > button:hover:enabled svg { translate: none; }
+.pick.open svg { rotate: 180deg; }
+.pick ul { position: absolute; z-index: 4; top: calc(100% + 6px); right: 0; min-width: 100%; margin: 0; padding: 4px; background: var(--s1); border: 1px solid var(--line); border-radius: 12px; opacity: 0; visibility: hidden; translate: 0 -6px; scale: .96; transform-origin: top right; transition: opacity .2s, visibility .2s, translate .35s var(--ease), scale .35s var(--spring); }
+.pick.open ul { opacity: 1; visibility: visible; translate: 0; scale: 1; }
+.pick li { display: block; padding: 0; border: 0; }
+.pick li button { width: 100%; padding: .35rem .6rem; text-align: left; font: .75rem var(--mono); border-radius: 8px; }
+.pick li button:hover, .pick li button:focus-visible { background: var(--line); outline: none; }
+.pick li [aria-current='true'] { color: var(--bg); background: var(--cream); }
+.pick li [aria-current='true']:is(:hover, :focus-visible) { background: var(--strong); }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+.top h1 { margin: 0; }
+.top .seg { grid-template-columns: repeat(2, 5rem); }
+.top .seg::before { width: 5rem; }
+.sub { display: none; opacity: 0; translate: 0 8px; }
+.sub.on { display: block; opacity: 1; translate: 0; transition: opacity .3s, translate .45s var(--ease); }
+@starting-style { .sub.on { opacity: 0; translate: 0 8px; } }

@@ -4,11 +4,13 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import Roll from '../lib/Roll.svelte';
+	import Select from '../lib/Select.svelte';
+	import AudioTool from '../lib/AudioTool.svelte';
 	import Tool from '../lib/Tool.svelte';
 	import { prefs, defaults } from '../lib/prefs.svelte.js';
 
 	const views = ['convert', 'compress', 'settings', 'about'];
-	let sure = $state(false), view = $state('convert'), ready = $state(false);
+	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
 	const read = () => (view = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'convert');
 	onMount(() => {
 		try { Object.assign(prefs, JSON.parse(localStorage.dunk)); } catch {}
@@ -49,18 +51,26 @@
 		{/each}
 	</nav>
 	<main>
-		{#each ['convert', 'compress'] as mode}
-			<div class={['view', { on: view === mode }]}>
-				<h1>{mode === 'convert' ? 'convert images' : 'compress images'}</h1>
-				<Tool {mode} active={view === mode} />
-			</div>
-		{/each}
+		<div class={['view', { on: view === 'convert' }]}>
+			<header class="top">
+				<h1>convert {kind}</h1>
+				<div class="seg" style="--n:{kind === 'audio' ? 1 : 0};--c:2">
+					{#each ['images', 'audio'] as k}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{k}</button>{/each}
+				</div>
+			</header>
+			<div class={['sub', { on: kind === 'images' }]}><Tool mode="convert" active={view === 'convert' && kind === 'images'} /></div>
+			<div class={['sub', { on: kind === 'audio' }]}><AudioTool active={view === 'convert' && kind === 'audio'} /></div>
+		</div>
+		<div class={['view', { on: view === 'compress' }]}>
+			<h1>compress images</h1>
+			<Tool mode="compress" active={view === 'compress'} />
+		</div>
 		<div class={['view page', { on: view === 'settings' }]}>
 			<h1>settings</h1>
 			<div class="cols">
 			<section>
 			<h2>output</h2>
-			<div class="row"><label for="df"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>default format</label><select id="df" bind:value={prefs.format}><option>jpg</option><option>png</option><option>webp</option><option>avif</option></select></div>
+			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>default format</span><Select label="default format" bind:value={prefs.format} options={['jpg', 'png', 'webp', 'avif']} /></div>
 			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg>resize by default<small>longest side, set on the tool page</small></span><button class="switch" role="switch" aria-label="resize by default" aria-checked={prefs.resize} onclick={() => (prefs.resize = !prefs.resize)}></button></div>
 			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8l8 7-8 7H4z"/></svg>add -dunk to names<small>keeps originals apart</small></span><button class="switch" role="switch" aria-label="add -dunk to names" aria-checked={prefs.suffix} onclick={() => (prefs.suffix = !prefs.suffix)}></button></div>
 			</section>
@@ -92,7 +102,7 @@
 			</section>
 			<section>
 			<h2>formats</h2>
-			<dl><dt>jpg</dt><dd>photos, no transparency</dd><dt>png</dt><dd>sharp graphics, keeps transparency</dd><dt>webp</dt><dd>small files, keeps transparency</dd><dt>avif</dt><dd>smaller still, slower to make</dd><dt>heic, svg</dt><dd>can be converted from</dd></dl>
+			<dl><dt>jpg</dt><dd>photos, no transparency</dd><dt>png</dt><dd>sharp graphics, keeps transparency</dd><dt>webp</dt><dd>small files, keeps transparency</dd><dt>avif</dt><dd>smaller still, slower to make</dd><dt>heic, svg</dt><dd>can be converted from</dd><dt>audio</dt><dd>mp3, wav and ogg out, plus m4a and flac in</dd></dl>
 			<h2>shortcuts</h2>
 			<dl><dt>1 to 4</dt><dd>switch pages</dd><dt>o</dt><dd>pick files</dd><dt>ctrl v</dt><dd>paste an image</dd><dt>esc</dt><dd>close compare</dd></dl>
 			</section>

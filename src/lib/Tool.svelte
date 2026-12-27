@@ -1,5 +1,6 @@
 <script>
 	import { decode, toPdf, isHeic, isSvg } from './decode.js';
+	import Select from './Select.svelte';
 	import Roll from './Roll.svelte';
 	import Count from './Count.svelte';
 	import { prefs } from './prefs.svelte.js';
@@ -142,9 +143,7 @@
 					</small>
 				</div>
 				{#if !small}
-					<select aria-label="format for this file" bind:value={i.to} onchange={() => one(i)}>
-						<option value="">auto</option>{#each Object.keys(types) as f}<option>{f}</option>{/each}
-					</select>
+					<Select label="format for this file" bind:value={i.to} options={['', ...Object.keys(types)]} onchange={() => one(i)} />
 				{/if}
 				<button class="icon" disabled={!i.blob} aria-label="download" onclick={() => { save(i.blob, name(i)); saved[i.id] = true; setTimeout(() => (saved[i.id] = false), 1600); }}><svg viewBox="0 0 24 24" class={['dl', { ok: saved[i.id] }]}><path class="a" pathLength="1" d="M12 4v11M7 10l5 5 5-5" /><path class="t" pathLength="1" d="M6 12l4 4 8-9" /><path d="M5 20h14" /></svg></button>
 				<button class="icon x" aria-label="remove" onclick={() => remove(i)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
