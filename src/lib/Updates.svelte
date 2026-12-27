@@ -1,11 +1,19 @@
 <script>
 	// newest first. add a release at the top
 	const releases = [
-		['3.6', 'a calmer tool page', { changed: ['the tool pages are back to just your files and options', 'settings and about are split into sub-categories', 'updates is now a full changelog with a page per release'] }],
-		['3.5', 'crop, rotate, flip and watermark', { new: ['crop freely or at 1:1, 4:5 and 16:9', 'rotate and flip any image before converting', 'add a text watermark bottom left, centre or right'], changed: ['file rows take two lines on phones'] }],
-		['3.0', 'audio joins in', { new: ['convert to mp3, wav or ogg', 'm4a and flac can be used as input', 'themed dropdowns'], later: ['3.1 added accent colours and more settings', '3.2 added the queue and a layout made for phones', '3.3 fixed compare and several iphone issues', '3.4 added guides and questions'] }],
-		['2.0', 'more image formats', { new: ['heic and svg input', 'avif input and output', 'save finished images as one pdf'] }],
-		['1.0', 'hello, dunk', { new: ['convert png, jpg and webp in your browser', 'resize, quality and zip download'], later: ['1.1 added compress, the side rail and oled black', '1.2 added compare, per-file formats and offline use', '1.4 added the phone tab bar'] }]
+		["3.7", "quieter lines, fuller notes", {"fixed": ["The two-option switches in settings, like theme and open on, shrank as soon as you changed them and cut off their labels. They now keep the same width whichever side is selected."], "changed": ["There are far fewer divider lines. A single line now sits under each section heading, and the rows below it are separated by space, so pages are easier to scan. The changelog is also written out properly, so you can see what each release actually did."]}],
+		["3.6", "a calmer tool page", {"changed": ["The guides and batch totals had made the convert and compress pages feel crowded, so they are gone from there. You get the drop zone, your files and the options, and nothing else. The guides now live under about, in the tips section.", "Settings and about are split into sub-categories with their own side menu, so you only see one group at a time. Updates became a full changelog with a page for every release."]}],
+		["3.5", "crop, rotate, flip and watermark", {"new": ["Every image now has an edit button. Drag your own crop or pick 1:1, 4:5 or 16:9, rotate in quarter turns, and flip sideways or upside down. The edit is applied when the file is converted, and your original stays untouched.", "You can also type a watermark and place it bottom left, centre or right. It is added to every image in that tab."], "changed": ["On phones each file takes two lines, so the buttons are no longer squeezed together."]}],
+		["3.4", "filling the gaps", {"new": ["Added short guides to the tool pages, a running total of how much space a batch saved, a questions section in about, and a list of what is coming next."]}],
+		["3.3", "iphone and safari", {"fixed": ["The compare view opens full screen again, and you can drag anywhere on the picture instead of hunting for a handle. Tapping the resize field no longer zooms the page on iPhone, and content keeps clear of the notch."], "changed": ["Settings was regrouped so related options sit together."]}],
+		["3.2", "built for phones too", {"new": ["A queue button shows the files from every tab in one place, each with its own save button. An updates page was added."], "changed": ["Phones got their own layout: rounded panels, bigger touch targets and a shorter drop zone, instead of a squeezed copy of the desktop page."]}],
+		["3.1", "make it yours", {"new": ["Pick an accent colour, turn the halftone dots off, or square off every corner. Set default audio options, download files automatically, choose which page opens first, and export or import your settings. Clicking the logo now takes you to convert."]}],
+		["3.0", "audio joins in", {"new": ["A switch on the convert page moves between images and audio. Turn mp3, wav, ogg, m4a or flac files into mp3, wav or ogg at low, mid or high quality. It all runs on your device.", "The default browser dropdowns were replaced with ones that match the rest of dunk."]}],
+		["2.0", "more image formats", {"new": ["Photos straight from an iPhone in heic, and svg drawings, can now be converted. avif works as both input and output for very small files. Finished images can be saved together as a single pdf."]}],
+		["1.4", "a proper phone bar", {"new": ["A floating bar with large icons and small labels for phones. Settings gained default format, resize, file naming, reduce motion and reset, and about was filled out."]}],
+		["1.2", "compare and go offline", {"new": ["Click a finished thumbnail to compare before and after. Each file can have its own format, there are keyboard shortcuts, and dunk keeps working without a connection after your first visit."]}],
+		["1.1", "compress and a side rail", {"new": ["Compress got its own tab, which keeps each file in its format and makes it smaller. The page was spread out with a side rail, rounded corners and an oled black theme."]}],
+		["1.0", "hello, dunk", {"new": ["The first version. Convert between png, jpg and webp by dropping files in, set the quality, resize if you like, and download them one by one or as a zip. Nothing is ever uploaded."]}]
 	];
 	let at = $state(0);
 	const go = (n) => { at = n; scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -19,15 +27,15 @@
 			<svg class="banner" viewBox="0 0 640 260" aria-hidden="true">
 				<pattern id="dots{n}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" /></pattern>
 				<rect width="640" height="260" fill="url(#dots{n})" />
-				<g transform="translate({200 + n * 60} {128 - n * 6}) rotate({n * 14 - 12})">
+				<g transform="translate({200 + (n % 5) * 60} {128 - (n % 4) * 6}) rotate({(n % 6) * 14 - 12})">
 					<circle class="cookie-fill" r="72" /><circle r="56" stroke-dasharray="3 9" />
 					<path d="M-24-20h1M18-28h1M26 14h1M-14 24h1M0 0h1" stroke-width="10" />
 				</g>
 				<path class="milk" d="M0 176q40-22 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0V260H0z" />
 			</svg>
 			{#each Object.entries(groups) as [group, lines]}
-				<h2>{group === 'later' ? 'also in this series' : group}</h2>
-				<ul>{#each lines as line}<li>{line}</li>{/each}</ul>
+				<h2>{group}</h2>
+				{#each lines as line}<p>{line}</p>{/each}
 			{/each}
 		</article>
 	{/each}

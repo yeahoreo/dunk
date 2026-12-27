@@ -84,7 +84,7 @@
 		<div class={['view', { on: view === 'convert' }]}>
 			<header class="top">
 				<h1>convert<span class="wide">&nbsp;{kind}</span></h1>
-				<div class="seg" style="--n:{kind === 'audio' ? 1 : 0};--c:2">
+				<div class="seg two" style="--n:{kind === 'audio' ? 1 : 0};--c:2">
 					{#each ['images', 'audio'] as k}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{k}</button>{/each}
 				</div>
 			</header>
@@ -111,7 +111,7 @@
 <section class={{ on: tab === 'look' }}>
 <h2>look</h2>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/></svg>theme</span>
-				<div class="seg" style="--n:{prefs.theme === 'oled' ? 1 : 0};--c:2">
+				<div class="seg two" style="--n:{prefs.theme === 'oled' ? 1 : 0};--c:2">
 					{#each ['warm', 'oled'] as t}<button aria-pressed={prefs.theme === t} onclick={() => (prefs.theme = t)}>{t}</button>{/each}
 				</div>
 			</div>
@@ -129,7 +129,7 @@
 <h2>files</h2>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8l8 7-8 7H4z"/></svg>add -dunk to names<small>keeps originals apart</small></span><button class="switch" role="switch" aria-label="add -dunk to names" aria-checked={prefs.suffix} onclick={() => (prefs.suffix = !prefs.suffix)}></button></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>auto download<small>save each file when ready</small></span><button class="switch" role="switch" aria-label="auto download" aria-checked={prefs.autosave} onclick={() => (prefs.autosave = !prefs.autosave)}></button></div>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>open on</span><div class="seg" style="--n:{['convert', 'compress'].indexOf(prefs.start)};--c:2">{#each ['convert', 'compress'] as o, n}<button aria-pressed={prefs.start === o} onclick={() => (prefs.start = o)}>{o}</button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>open on</span><div class="seg two" style="--n:{['convert', 'compress'].indexOf(prefs.start)};--c:2">{#each ['convert', 'compress'] as o, n}<button aria-pressed={prefs.start === o} onclick={() => (prefs.start = o)}>{o}</button>{/each}</div></div>
 <div class="btns"><button onclick={exportPrefs}>export</button><button onclick={() => file.click()}>import</button><button onclick={async () => { await caches?.delete('dunk'); cleared = true; }}>{cleared ? 'cache cleared' : 'clear offline cache'}</button><button onclick={() => { if (sure) Object.assign(prefs, defaults); sure = !sure; }} onblur={() => (sure = false)}>{sure ? 'click again to reset' : 'reset'}</button></div>
 <input bind:this={file} type="file" accept=".json" hidden onchange={importPrefs} />
 </section>

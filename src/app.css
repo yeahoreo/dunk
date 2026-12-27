@@ -211,8 +211,8 @@ nav .tab { display: none; }
 .cols { grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
 .cols .seg { grid-template-columns: repeat(var(--c), 3.5rem); }
 .cols .seg::before { width: 3.5rem; }
-.cols .seg[style*='--c:2'] { grid-template-columns: repeat(2, 5.25rem); }
-.cols .seg[style*='--c:2']::before { width: 5.25rem; }
+.cols .seg.two { grid-template-columns: repeat(2, 5.25rem); }
+.cols .seg.two::before { width: 5.25rem; }
 nav a.brand, nav a.brand:hover { padding: 0; margin: 0; gap: .5rem; background: none; font: inherit; color: inherit; }
 nav a.brand svg { width: 1.6rem; height: 1.6rem; }
 .brand:hover .cookie { translate: 0 3px; }
@@ -434,3 +434,11 @@ button, a { touch-action: manipulation; -webkit-user-select: none; user-select: 
 	.subnav button { flex: none; min-height: 2.75rem; }
 	.subnav svg, .subnav .wide { display: none; }
 }
+/* lines mark sections, space separates the rows */
+.row, .cols .row, .list li, .faq, dt, dd, .updates li { border-bottom: 0; }
+.cols section h2 { padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+.cols h2 + .row { padding-top: .5rem; }
+.row { min-height: 3.5rem; }
+.cols h2 + p, .cols h2 + dl, .cols h2 + .list { margin-top: .75rem; }
+dt, dd, .list li { padding-block: .4rem; }
+.changelog p:not(.meta) { margin: .75rem 0 0; line-height: 1.8; }
