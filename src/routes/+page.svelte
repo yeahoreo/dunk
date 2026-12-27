@@ -4,12 +4,27 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import Roll from '../lib/Roll.svelte';
+	import { queue } from '../lib/queue.svelte.js';
 	import Select from '../lib/Select.svelte';
 	import AudioTool from '../lib/AudioTool.svelte';
 	import Tool from '../lib/Tool.svelte';
 	import { prefs, defaults } from '../lib/prefs.svelte.js';
 
-	const views = ['convert', 'compress', 'settings', 'about'];
+	const views = ['convert', 'compress', 'updates', 'settings', 'about'];
+	const tabs = views.filter((v) => v !== 'updates');
+	const log = [
+		['3.2', 'updates page, a shared queue and a layout made for phones'],
+		['3.1', 'more settings, accent colours, and the logo takes you home'],
+		['3.0', 'audio to mp3, wav and ogg, plus themed dropdowns'],
+		['2.0', 'heic, avif and svg, and images to one pdf'],
+		['1.4', 'phone tab bar and fuller settings'],
+		['1.2', 'compare view, per-file format and offline support'],
+		['1.1', 'compress tab, side rail and oled theme'],
+		['1.0', 'convert png, jpg and webp in your browser']
+	];
+	let showQueue = $state(false);
+	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress]);
+	const waiting = $derived(jobs.filter((j) => !j.ready && !j.error).length);
 	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
 	const read = () => (view = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'convert');
 	let file;
@@ -41,20 +56,21 @@
 </script>
 
 <svelte:head><title>dunk</title></svelte:head>
-<svelte:window onhashchange={read} onkeydown={(e) => {
+<svelte:window onhashchange={() => { showQueue = false; read(); }} onkeydown={(e) => {
+	if (e.key === 'Escape') showQueue = false;
 	if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
 	const v = views[e.key - 1];
 	if (v) location.hash = v;
 }} />
 
 <div class="app">
-	<nav style="--i:{views.indexOf(view)}">
+	<nav style="--i:{tabs.indexOf(view === 'updates' ? 'about' : view)}">
 		<b><a class="brand" href="#convert"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="cookie"><circle cx="12" cy="9" r="6.5"/><path d="M10 7h.01M14 9h.01M11 11h.01"/></g><path d="M3 16q2.25-2 4.5 0t4.5 0t4.5 0t4.5 0"/></svg>dunk</a></b>
 		{#each views as v}
-			<a href="#{v}" aria-current={view === v ? 'page' : undefined}>
+			<a href="#{v}" class={v} aria-current={view === v ? 'page' : undefined}>
 				{#if v === 'convert'}<svg class="tab" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-4-4M19 16H6l4 4" /></svg>{/if}
 				{#if v === 'compress'}<svg class="tab" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5" /></svg>{/if}
-				<svg class={{ rail: v === 'convert' || v === 'compress' }} viewBox="0 0 24 24" aria-hidden="true">{#if v === 'settings'}
+				<svg class={{ rail: v === 'convert' || v === 'compress' }} viewBox="0 0 24 24" aria-hidden="true">{#if v === 'updates'}<path d="M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />{:else if v === 'settings'}
 					<path d="M4 8h16M4 16h16" /><circle class="k1" cx="9" cy="8" r="2.2" /><circle class="k2" cx="15" cy="16" r="2.2" />
 				{:else if v === 'about'}
 					<circle cx="12" cy="12" r="8" /><path d="M12 11v5" /><path class="tittle" d="M12 8h.01" />
@@ -67,7 +83,7 @@
 	<main>
 		<div class={['view', { on: view === 'convert' }]}>
 			<header class="top">
-				<h1>convert {kind}</h1>
+				<h1>convert<span class="wide">&nbsp;{kind}</span></h1>
 				<div class="seg" style="--n:{kind === 'audio' ? 1 : 0};--c:2">
 					{#each ['images', 'audio'] as k}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{k}</button>{/each}
 				</div>
@@ -121,6 +137,12 @@
 </section>
 			</div>
 		</div>
+		<div class={['view page', { on: view === 'updates' }]}>
+			<h1>updates</h1>
+			<ol class="log">
+				{#each log as [v, text]}<li><b>{v}</b><p>{text}</p></li>{/each}
+			</ol>
+		</div>
 		<div class={['view page', { on: view === 'about' }]}>
 			<h1>about</h1>
 			<div class="cols">
@@ -129,15 +151,24 @@
 			<p>your browser reads each image, redraws it and saves it in the format you pick, one file at a time.</p>
 			<h2>privacy</h2>
 			<p>nothing gets uploaded. new files drop location and other photo metadata, unless compress keeps your original because it was already smaller.</p>
-			<p><a href="https://github.com/yeahoreo/dunk" target="_blank" rel="noreferrer">source on github</a></p>
+			<p><a href="https://github.com/yeahoreo/dunk" target="_blank" rel="noreferrer">source on github</a> · <a href="#updates">what’s new</a></p>
 			</section>
 			<section>
 			<h2>formats</h2>
 			<dl><dt>jpg</dt><dd>photos, no transparency</dd><dt>png</dt><dd>sharp graphics, keeps transparency</dd><dt>webp</dt><dd>small files, keeps transparency</dd><dt>avif</dt><dd>smaller still, slower to make</dd><dt>heic, svg</dt><dd>can be converted from</dd><dt>audio</dt><dd>mp3, wav and ogg out, plus m4a and flac in</dd></dl>
-			<h2>shortcuts</h2>
-			<dl><dt>1 to 4</dt><dd>switch pages</dd><dt>o</dt><dd>pick files</dd><dt>ctrl v</dt><dd>paste an image</dd><dt>esc</dt><dd>close compare</dd></dl>
+			<h2 class="wide">shortcuts</h2>
+			<dl class="wide"><dt>1 to 5</dt><dd>switch pages</dd><dt>o</dt><dd>pick files</dd><dt>ctrl v</dt><dd>paste an image</dd><dt>esc</dt><dd>close compare</dd></dl>
 			</section>
 			</div>
 		</div>
 	</main>
+	<button class={['qbtn', { show: jobs.length }]} aria-label="processing queue" aria-expanded={showQueue} onclick={() => (showQueue = !showQueue)}>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" /></svg><small>{waiting || jobs.length}</small>
+	</button>
+	<div class={['queue', { open: showQueue && jobs.length }]}>
+		<h2>queue</h2>
+		{#each jobs as j}
+			<div class="job"><span>{j.name}</span>{#if j.ready}<button onclick={j.save}>save</button>{:else}<small>{j.error ? 'failed' : 'working'}</small>{/if}</div>
+		{/each}
+	</div>
 </div>

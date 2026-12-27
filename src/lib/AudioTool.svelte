@@ -2,12 +2,16 @@
 	import { onMount } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { zipSync } from 'fflate';
+	import { queue } from './queue.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 
 	let { active } = $props();
 	let items = $state([]), over = $state(false), input, worker, run = 0, seq = 0, busy = false;
 	const format = $derived(prefs.aformat), level = $derived(prefs.alevel);
 	$effect(() => { prefs.aformat; prefs.alevel; const t = setTimeout(() => worker && redo(), 50); return () => clearTimeout(t); });
+	$effect(() => {
+		queue['audio'] = items.map((i) => ({ name: i.file.name, ready: !!i.blob, error: i.error, save: () => save(i.blob, name(i)) }));
+	});
 	const done = $derived(items.filter((i) => i.blob));
 	const anim = $derived({ duration: prefs.calm ? 0 : 400 });
 	const size = (b) => (b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' kb' : (b / 1e6).toFixed(1) + ' mb');
@@ -70,7 +74,7 @@
 	<section>
 		<button class={['drop', { over }]} onclick={() => input.click()}>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 15V4M7 9l5-5 5 5" /><path d="M4 15v5h16v-5" /></svg>
-			<span>drop audio or click to pick</span>
+			<span class="wide">drop audio or click to pick</span><span class="narrow">tap to pick audio</span>
 			<small>mp3, wav, ogg, m4a or flac</small>
 		</button>
 		<input bind:this={input} type="file" multiple accept="audio/*,.flac" hidden onchange={() => { add(input.files); input.value = ''; }} />

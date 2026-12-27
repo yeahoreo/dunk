@@ -3,6 +3,7 @@
 	import Select from './Select.svelte';
 	import Roll from './Roll.svelte';
 	import Count from './Count.svelte';
+	import { queue } from './queue.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { flip } from 'svelte/animate';
 	import { onMount } from 'svelte';
@@ -17,6 +18,9 @@
 	let skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), fill = $state('#ffffff');
 	let over = $state(false), worker, input, seq = 0, busy = false;
 	const q = $derived(small ? prefs.cq : prefs.q);
+	$effect(() => {
+		queue[small ? 'compress' : 'images'] = items.map((i) => ({ name: i.file.name, ready: !!i.blob, error: i.error, save: () => save(i.blob, name(i)) }));
+	});
 	const done = $derived(items.filter((i) => i.blob));
 
 	const size = (b) => (b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' kb' : (b / 1e6).toFixed(1) + ' mb');
@@ -123,8 +127,8 @@
 <section>
 	<button class={['drop', { over }]} onclick={() => input.click()}>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 15V4M7 9l5-5 5 5" /><path d="M4 15v5h16v-5" /></svg>
-		<span>drop images or click to pick</span>
-		<small>{small ? 'png, jpg, webp or avif' : 'png, jpg, webp, avif, heic or svg'}. paste works too</small>
+		<span class="wide">drop images or click to pick</span><span class="narrow">tap to pick images</span>
+		<small>{small ? 'png, jpg, webp or avif' : 'png, jpg, webp, avif, heic or svg'}<i class="wide">. paste works too</i></small>
 	</button>
 	<input bind:this={input} type="file" multiple accept={Object.values(types).join() + (small ? '' : ',.heic,.heif,.svg')} hidden onchange={() => { add(input.files); input.value = ''; }} />
 
