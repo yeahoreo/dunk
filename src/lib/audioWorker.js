@@ -13,14 +13,14 @@ function wav(ch, rate) {
 	return [v.buffer];
 }
 
-onmessage = async ({ data: { id, ch, rate, format, level } }) => {
+onmessage = async ({ data: { id, ch, rate, format, level, kbps } }) => {
 	try {
 		let parts;
 		if (format === 'wav') parts = wav(ch, rate);
 		else {
 			const mp3 = format === 'mp3';
 			const enc = await (mp3 ? createMp3Encoder() : createOggEncoder());
-			enc.configure({ channels: ch.length, sampleRate: rate, ...(mp3 ? { bitrate: [128, 192, 320][level] } : { vbrQuality: [2, 5, 8][level] }) });
+			enc.configure({ channels: ch.length, sampleRate: rate, ...(mp3 ? { bitrate: kbps ?? [128, 192, 320][level] } : { vbrQuality: [2, 5, 8][level] }) });
 			parts = [];
 			// the encoder reuses its buffer, so copy every chunk
 			for (let i = 0; i < ch[0].length; i += 65536) parts.push(enc.encode(ch.map((c) => c.subarray(i, i + 65536))).slice());

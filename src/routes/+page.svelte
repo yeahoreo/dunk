@@ -22,8 +22,8 @@
 		['does it work offline?', 'yes, after one visit. some converters need to be used once while online.'],
 		['is there a size limit?', 'no fixed one, but phones can run out of memory and very large images are scaled down.']
 	];
-	let tab = $state('images'), part = $state('overview'), asked = $state(-1), showQueue = $state(false);
-	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress, ...queue.pdf]);
+	let ckind = $state('images'), tab = $state('images'), part = $state('overview'), asked = $state(-1), showQueue = $state(false);
+	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress, ...queue.pdf, ...queue.acompress]);
 	const waiting = $derived(jobs.filter((j) => !j.ready && !j.error).length);
 	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
 	const read = () => (view = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'convert');
@@ -99,8 +99,14 @@
 			<div class={['sub', { on: kind === 'pdf' }]}><PdfTool active={view === 'convert' && kind === 'pdf'} /></div>
 		</div>
 		<div class={['view', { on: view === 'compress' }]}>
-			<h1>compress images</h1>
-			<Tool mode="compress" active={view === 'compress'} />
+			<header class="top">
+				<h1>compress<span class="wide">&nbsp;{ckind}</span></h1>
+				<div class="seg duo" style="--n:{ckind === 'audio' ? 1 : 0};--c:2">
+					{#each ['images', 'audio'] as k}<button aria-pressed={ckind === k} onclick={() => (ckind = k)}>{k}</button>{/each}
+				</div>
+			</header>
+			<div class={['sub', { on: ckind === 'images' }]}><Tool mode="compress" active={view === 'compress' && ckind === 'images'} /></div>
+			<div class={['sub', { on: ckind === 'audio' }]}><AudioTool mode="compress" active={view === 'compress' && ckind === 'audio'} /></div>
 		</div>
 		<div class={['view page', { on: view === 'settings' }]}>
 			<h1>settings</h1>
