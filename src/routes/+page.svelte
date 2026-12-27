@@ -13,6 +13,7 @@
 	const views = ['convert', 'compress', 'updates', 'settings', 'about'];
 	const tabs = views.filter((v) => v !== 'updates');
 	const log = [
+		['3.3', 'tidier settings and fixes for iphone and safari'],
 		['3.2', 'updates page, a shared queue and a layout made for phones'],
 		['3.1', 'more settings, accent colours, and the logo takes you home'],
 		['3.0', 'audio to mp3, wav and ogg, plus themed dropdowns'],
@@ -51,6 +52,7 @@
 		if (!ready) return;
 		localStorage.dunk = JSON.stringify(prefs);
 		document.documentElement.dataset.theme = prefs.theme;
+		document.querySelector('meta[name=theme-color]').content = prefs.theme === 'oled' ? '#000000' : '#131210';
 		Object.assign(document.documentElement.dataset, { calm: prefs.calm, accent: prefs.accent, texture: prefs.texture, sharp: prefs.sharp });
 	});
 </script>
@@ -98,46 +100,40 @@
 		<div class={['view page', { on: view === 'settings' }]}>
 			<h1>settings</h1>
 			<div class="cols">
-			<section>
-			<h2>output</h2>
-			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>default format</span><Select label="default format" bind:value={prefs.format} options={['jpg', 'png', 'webp', 'avif']} /></div>
-			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg>resize by default<small>longest side, set on the tool page</small></span><button class="switch" role="switch" aria-label="resize by default" aria-checked={prefs.resize} onclick={() => (prefs.resize = !prefs.resize)}></button></div>
-			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8l8 7-8 7H4z"/></svg>add -dunk to names<small>keeps originals apart</small></span><button class="switch" role="switch" aria-label="add -dunk to names" aria-checked={prefs.suffix} onclick={() => (prefs.suffix = !prefs.suffix)}></button></div>
-			</section>
-			<section>
-			<h2>look and quality</h2>
-			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/></svg>theme</span>
+<section>
+<h2>images</h2>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>default format</span><Select label="default format" bind:value={prefs.format} options={['jpg', 'png', 'webp', 'avif']} /></div>
+<div class="row"><label for="sq"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4"/></svg>convert quality</label><input id="sq" type="range" min="10" max="100" bind:value={prefs.q} /><output><Roll value={prefs.q} /></output></div>
+<div class="row"><label for="sc"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5"/></svg>compress quality</label><input id="sc" type="range" min="10" max="100" bind:value={prefs.cq} /><output><Roll value={prefs.cq} /></output></div>
+<div class="row"><label for="sb"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4s6 6.5 6 10.5a6 6 0 0 1-12 0C6 10.500 12 4 12 4z"/></svg>jpg background</label><input id="sb" type="color" bind:value={prefs.fill} /></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg>resize by default<small>longest side, set on the tool page</small></span><button class="switch" role="switch" aria-label="resize by default" aria-checked={prefs.resize} onclick={() => (prefs.resize = !prefs.resize)}></button></div>
+</section>
+<section>
+<h2>look</h2>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/></svg>theme</span>
 				<div class="seg" style="--n:{prefs.theme === 'oled' ? 1 : 0};--c:2">
 					{#each ['warm', 'oled'] as t}<button aria-pressed={prefs.theme === t} onclick={() => (prefs.theme = t)}>{t}</button>{/each}
 				</div>
 			</div>
-			<div class="row"><label for="sq"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4"/></svg>convert quality</label><input id="sq" type="range" min="10" max="100" bind:value={prefs.q} /><output><Roll value={prefs.q} /></output></div>
-			<div class="row"><label for="sc"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5"/></svg>compress quality</label><input id="sc" type="range" min="10" max="100" bind:value={prefs.cq} /><output><Roll value={prefs.cq} /></output></div>
-			<div class="row"><label for="sb"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4s6 6.5 6 10.5a6 6 0 0 1-12 0C6 10.500 12 4 12 4z"/></svg>jpg background</label><input id="sb" type="color" bind:value={prefs.fill} /></div>
-		
-			<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>reduce motion<small>turns animations off</small></span><button class="switch" role="switch" aria-label="reduce motion" aria-checked={prefs.calm} onclick={() => (prefs.calm = !prefs.calm)}></button></div>
-			<button class="clear" onclick={() => { if (sure) Object.assign(prefs, defaults); sure = !sure; }} onblur={() => (sure = false)}>{sure ? 'click again to reset' : 'reset settings'}</button>
-			</section>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c3 0 0-4 3-5s5 0 5-3c0-5-4-8-8-8"/></svg>accent</span><div class="swatches">{#each ['cream', 'mint', 'sky', 'clay', 'rose'] as c}<button class="sw {c}" aria-label={c} aria-pressed={prefs.accent === c} onclick={() => (prefs.accent = c)}></button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h1M12 6h1M18 6h1M6 12h1M12 12h1M18 12h1M6 18h1M12 18h1M18 18h1"/></svg>halftone dots<small>on the drop zone</small></span><button class="switch" role="switch" aria-label="halftone dots" aria-checked={prefs.texture} onclick={() => (prefs.texture = !prefs.texture)}></button></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5h14"/></svg>sharp corners<small>square everything off</small></span><button class="switch" role="switch" aria-label="sharp corners" aria-checked={prefs.sharp} onclick={() => (prefs.sharp = !prefs.sharp)}></button></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>reduce motion<small>turns animations off</small></span><button class="switch" role="switch" aria-label="reduce motion" aria-checked={prefs.calm} onclick={() => (prefs.calm = !prefs.calm)}></button></div>
+</section>
 <section>
 <h2>audio</h2>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17V5l9-2v12M10 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>default format</span><div class="seg" style="--n:{['mp3', 'wav', 'ogg'].indexOf(prefs.aformat)};--c:3">{#each ['mp3', 'wav', 'ogg'] as o, n}<button aria-pressed={prefs.aformat === o} onclick={() => (prefs.aformat = o)}>{o}</button>{/each}</div></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>quality</span><div class="seg" style="--n:{[0, 1, 2].indexOf(prefs.alevel)};--c:3">{#each [0, 1, 2] as o, n}<button aria-pressed={prefs.alevel === o} onclick={() => (prefs.alevel = o)}>{['low', 'mid', 'high'][n]}</button>{/each}</div></div>
-<h2>behaviour</h2>
+<h2>files</h2>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8l8 7-8 7H4z"/></svg>add -dunk to names<small>keeps originals apart</small></span><button class="switch" role="switch" aria-label="add -dunk to names" aria-checked={prefs.suffix} onclick={() => (prefs.suffix = !prefs.suffix)}></button></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>auto download<small>save each file when ready</small></span><button class="switch" role="switch" aria-label="auto download" aria-checked={prefs.autosave} onclick={() => (prefs.autosave = !prefs.autosave)}></button></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>open on</span><div class="seg" style="--n:{['convert', 'compress'].indexOf(prefs.start)};--c:2">{#each ['convert', 'compress'] as o, n}<button aria-pressed={prefs.start === o} onclick={() => (prefs.start = o)}>{o}</button>{/each}</div></div>
-</section>
-<section>
-<h2>style</h2>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c3 0 0-4 3-5s5 0 5-3c0-5-4-8-8-8"/></svg>accent</span><div class="swatches">{#each ['cream', 'mint', 'sky', 'clay', 'rose'] as c}<button class="sw {c}" aria-label={c} aria-pressed={prefs.accent === c} onclick={() => (prefs.accent = c)}></button>{/each}</div></div>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/></svg>halftone dots<small>on the drop zone</small></span><button class="switch" role="switch" aria-label="halftone dots" aria-checked={prefs.texture} onclick={() => (prefs.texture = !prefs.texture)}></button></div>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5h14"/></svg>sharp corners<small>square everything off</small></span><button class="switch" role="switch" aria-label="sharp corners" aria-checked={prefs.sharp} onclick={() => (prefs.sharp = !prefs.sharp)}></button></div>
-<h2>data</h2>
-<div class="btns"><button onclick={exportPrefs}>export</button><button onclick={() => file.click()}>import</button><button onclick={async () => { await caches?.delete('dunk'); cleared = true; }}>{cleared ? 'cache cleared' : 'clear offline cache'}</button></div>
+<div class="btns"><button onclick={exportPrefs}>export</button><button onclick={() => file.click()}>import</button><button onclick={async () => { await caches?.delete('dunk'); cleared = true; }}>{cleared ? 'cache cleared' : 'clear offline cache'}</button><button onclick={() => { if (sure) Object.assign(prefs, defaults); sure = !sure; }} onblur={() => (sure = false)}>{sure ? 'click again to reset' : 'reset'}</button></div>
 <input bind:this={file} type="file" accept=".json" hidden onchange={importPrefs} />
 </section>
-			</div>
-		</div>
-		<div class={['view page', { on: view === 'updates' }]}>
+</div>
+</div>
+<div class={['view page', { on: view === 'updates' }]}>
 			<h1>updates</h1>
 			<ol class="log">
 				{#each log as [v, text]}<li><b>{v}</b><p>{text}</p></li>{/each}

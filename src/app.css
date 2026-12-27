@@ -333,3 +333,23 @@ nav a.brand svg { width: 1.6rem; height: 1.6rem; }
 	li { gap: .35rem; }
 	li img { width: 2.25rem; height: 2.25rem; }
 }
+/* touch and safari */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.app { min-height: 100dvh; }
+.stage { touch-action: none; cursor: ew-resize; }
+.stage img { pointer-events: none; -webkit-user-drag: none; }
+.stage input { pointer-events: none; }
+.peek { padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); }
+.cols .btns { justify-content: flex-start; padding-top: 1rem; }
+@media (max-width: 640px) {
+	/* under 16px, ios zooms the page when a field is focused */
+	input[type=number] { font-size: 16px; }
+	main { padding-top: calc(1rem + env(safe-area-inset-top)); }
+	.view:not(.on) { top: calc(1rem + env(safe-area-inset-top)); }
+	.qbtn { top: calc(1rem + env(safe-area-inset-top)); }
+	.queue { top: calc(4.25rem + env(safe-area-inset-top)); }
+}
+@media (max-height: 480px) and (min-width: 641px) { nav { padding-block: .75rem; gap: 0; } nav b { margin-bottom: .5rem; } nav a { padding-block: .4rem; } }
+/* "translate: 0" would trap the fixed compare view inside this box */
+.sub.on { translate: none; }

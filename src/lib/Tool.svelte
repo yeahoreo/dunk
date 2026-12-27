@@ -70,6 +70,10 @@
 		if (e.key === 'Escape') open = false;
 		if (active && e.key === 'o' && !e.ctrlKey && !e.metaKey) input.click();
 	}
+	function drag(e) {
+		const box = e.currentTarget.getBoundingClientRect();
+		cut = Math.max(0, Math.min(100, ((e.clientX - box.left) / box.width) * 100));
+	}
 	function remove(item) {
 		URL.revokeObjectURL(item.url);
 		items = items.filter((i) => i !== item);
@@ -78,7 +82,7 @@
 	function save(blob, filename) {
 		const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: filename });
 		a.click();
-		setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+		setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 	}
 	async function zip() {
 		const files = {};
@@ -160,7 +164,8 @@
 	<div class={['peek', { open }]} role="dialog" aria-label="before and after">
 		{#if peek}
 			<header><span>{peek.name}</span><button class="icon x" aria-label="close" onclick={() => (open = false)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
-			<div class="stage" style="--cut:{cut}%">
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<div class="stage" style="--cut:{cut}%" onpointerdown={drag} onpointermove={(e) => e.buttons && drag(e)}>
 				<img src={peek.before} alt="before" /><img class="after" src={peek.after} alt="after" />
 				<input type="range" min="0" max="100" step="0.5" aria-label="compare position" bind:value={cut} />
 			</div>
