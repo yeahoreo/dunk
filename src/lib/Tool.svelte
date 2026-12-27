@@ -4,6 +4,7 @@
 	import Roll from './Roll.svelte';
 	import Count from './Count.svelte';
 	import { queue } from './queue.svelte.js';
+	import Editor from './Editor.svelte';
 	import Info from './Info.svelte';
 	import Stats from './Stats.svelte';
 	import { prefs } from './prefs.svelte.js';
@@ -17,7 +18,7 @@
 	let { mode, active } = $props();
 	const resize = $derived(prefs.resize), max = $derived(prefs.max);
 	const small = $derived(mode === 'compress');
-	let skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), fill = $state('#ffffff');
+	let editor, skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), fill = $state('#ffffff');
 	let over = $state(false), worker, input, seq = 0, busy = false;
 	const q = $derived(small ? prefs.cq : prefs.q);
 	$effect(() => {
@@ -47,7 +48,7 @@
 				return next();
 			}
 		}
-		worker.postMessage({ id: i.id + ':' + i.v, file: $state.snapshot(i.src), type: small ? i.file.type : types[i.to || prefs.format], q, small, max: resize ? max : 0, fill: prefs.fill });
+		worker.postMessage({ id: i.id + ':' + i.v, file: $state.snapshot(i.src), type: small ? i.file.type : types[i.to || prefs.format], q, small, max: resize ? max : 0, fill: prefs.fill, edit: $state.snapshot(i.edit), mark: prefs.mark.trim(), pos: prefs.markPos });
 	}
 	function redo() {
 		for (const i of items) { i.v++; i.blob = null; i.error = false; }
@@ -57,7 +58,7 @@
 		skipped = [...list].filter((f) => !takes(f)).length;
 		for (const file of list)
 			if (takes(file))
-				items.push({ id: ++seq, v: 0, file, url: URL.createObjectURL(file), blob: null, error: false, to: '' });
+				items.push({ id: ++seq, v: 0, file, url: URL.createObjectURL(file), blob: null, error: false, to: '', edit: null });
 		next();
 	}
 	function one(i) { i.v++; i.blob = null; i.error = false; next(); }
@@ -116,7 +117,7 @@
 	// re-run a moment after any setting settles
 	$effect(() => {
 		small ? prefs.cq : [prefs.q, prefs.format, prefs.fill];
-		resize; max;
+		resize; max; prefs.mark; prefs.markPos;
 		const t = setTimeout(() => worker && redo(), 200);
 		return () => clearTimeout(t);
 	});
@@ -128,6 +129,8 @@
 	ondragover={(e) => { e.preventDefault(); over = active; }}
 	ondragleave={(e) => { if (!e.relatedTarget) over = false; }}
 	ondrop={(e) => { e.preventDefault(); over = false; if (active) add(e.dataTransfer.files); }} />
+
+<Editor bind:this={editor} onapply={(i, edit) => { i.edit = edit; one(i); }} />
 
 <div class="tool">
 <section>
@@ -142,7 +145,7 @@
 	<ul>
 		{#each items as i (i.id)}
 			<li class={{ busy: !i.blob && !i.error }} animate:flip={{ duration: prefs.calm ? 0 : 300 }} transition:slide={{ duration: prefs.calm ? 0 : 400 }}>
-				<button class="thumb" disabled={!i.blob} aria-label="compare before and after" onclick={() => compare(i)}><img src={i.url} alt="" /></button>
+				<button class="thumb" disabled={!i.blob || i.edit} aria-label="compare before and after" onclick={() => compare(i)}><img src={i.url} alt="" /></button>
 				<div class="info">
 					<span>{i.file.name}</span>
 					<small>
@@ -155,6 +158,7 @@
 				{#if !small}
 					<Select label="format for this file" bind:value={i.to} options={['', ...Object.keys(types)]} onchange={() => one(i)} />
 				{/if}
+				<button class={['icon', { on: i.edit }]} disabled={!i.src} aria-label="edit" onclick={() => editor.show(i)}><svg viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14" /></svg></button>
 				<button class="icon" disabled={!i.blob} aria-label="download" onclick={() => { save(i.blob, name(i)); saved[i.id] = true; setTimeout(() => (saved[i.id] = false), 1600); }}><svg viewBox="0 0 24 24" class={['dl', { ok: saved[i.id] }]}><path class="a" pathLength="1" d="M12 4v11M7 10l5 5 5-5" /><path class="t" pathLength="1" d="M6 12l4 4 8-9" /><path d="M5 20h14" /></svg></button>
 				<button class="icon x" aria-label="remove" onclick={() => remove(i)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
 			</li>
@@ -204,6 +208,14 @@
 	{/if}
 	{#if !small && done.length}
 		<button class="clear" transition:slide onclick={pdf}>save as one pdf</button>
+	{/if}
+	<div class="row mark"><label for="mk-{mode}">watermark</label><input id="mk-{mode}" class="text" maxlength="60" placeholder="your text" bind:value={prefs.mark} /></div>
+	{#if prefs.mark}
+		<div class="row" transition:slide><span class="label">position</span>
+			<div class="seg" style="--n:{['left', 'center', 'right'].indexOf(prefs.markPos)};--c:3">
+				{#each ['left', 'center', 'right'] as o}<button aria-pressed={prefs.markPos === o} onclick={() => (prefs.markPos = o)}>{o}</button>{/each}
+			</div>
+		</div>
 	{/if}
 	<Stats {items} />
 	</aside>

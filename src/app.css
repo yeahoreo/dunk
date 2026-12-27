@@ -378,3 +378,21 @@ button, a { touch-action: manipulation; -webkit-user-select: none; user-select: 
 .faq.open p { padding-bottom: .75rem; }
 @media (max-width: 640px) { .tool aside .stats { margin-top: 1rem; padding-top: .75rem; } .more.gone { display: none; } }
 @media (max-width: 640px) { .tool aside .stats.empty { display: none; } }
+.icon.on { color: var(--cream); }
+.text { width: 10rem; min-width: 0; padding: .4rem .6rem; background: var(--s1); border: 1px solid var(--line); border-radius: 10px; color: var(--strong); font: .8rem var(--mono); transition: border-color .25s; }
+.text:focus { outline: none; border-color: var(--cream); }
+.mark + .row .seg { grid-template-columns: repeat(3, 4rem); }
+.mark + .row .seg::before { width: 4rem; }
+.board { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+.frame { position: relative; line-height: 0; overflow: hidden; touch-action: none; cursor: crosshair; }
+.frame canvas { max-width: 100cqw; max-height: 100cqh; }
+.frame i { position: absolute; border: 1px solid var(--cream); box-shadow: 0 0 0 100vmax rgb(0 0 0 / .6); cursor: move; }
+.editor .btns { justify-content: center; }
+.editor .btns .go { background: var(--cream); color: var(--bg); border-color: var(--cream); }
+@media (max-width: 640px) {
+	.text { font-size: 16px; }
+	/* two lines per file: name on top, controls underneath */
+	.tool li { flex-wrap: wrap; justify-content: flex-end; }
+	.tool li .info { flex-basis: calc(100% - 3.75rem); }
+	.editor .btns button { min-height: 2.75rem; }
+}

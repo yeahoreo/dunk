@@ -13,6 +13,7 @@
 	const views = ['convert', 'compress', 'updates', 'settings', 'about'];
 	const tabs = views.filter((v) => v !== 'updates');
 	const log = [
+		['3.5', 'crop, rotate, flip and watermark'],
 		['3.4', 'guides, batch totals, questions and what is coming next'],
 		['3.3', 'tidier settings and fixes for iphone and safari'],
 		['3.2', 'updates page, a shared queue and a layout made for phones'],
@@ -24,7 +25,7 @@
 		['1.1', 'compress tab, side rail and oled theme'],
 		['1.0', 'convert png, jpg and webp in your browser']
 	];
-	const next = ['crop, rotate, flip and watermark', 'rename patterns and folder drop', 'pdf merge, split and compress', 'audio trim', 'video and gif'];
+	const next = ['rename patterns and folder drop', 'pdf merge, split and compress', 'audio trim', 'video and gif'];
 	const faq = [
 		['are my files uploaded?', 'no. everything is converted in your browser.'],
 		['why did my file get bigger?', 'some formats hold more data. a jpg saved as png usually grows, and so does audio saved as wav.'],
