@@ -1,9 +1,10 @@
 # dunk
 
-convert png, jpg and webp images in your browser. nothing gets uploaded.
+convert and compress png, jpg and webp images in your browser. nothing gets uploaded.
 
 - several files at once, drag and drop, click or paste
 - quality and optional resize
+- warm or oled black theme
 - download one by one or as a zip
 
 ## run it

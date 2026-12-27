@@ -8,10 +8,7 @@
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 300 1rem/1.5 var(--sans); }
-main { max-width: 36rem; margin: auto; padding: 2rem 1.25rem 4rem; }
-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
-h1 { color: var(--strong); font-weight: 500; letter-spacing: -0.035em; margin: 0 0 1rem; }
-header p, small { color: var(--soft); font: 0.75rem var(--mono); }
+small { color: var(--soft); font: 0.75rem var(--mono); }
 small { display: block; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; transition: color .25s, background-color .25s, border-color .25s, opacity .25s, scale .3s var(--ease); }
 button:active:enabled { scale: .97; }
@@ -59,3 +56,66 @@ em.up { color: hsl(14 52% 64%); }
 .icon:hover:enabled { color: var(--strong); }
 .all { width: 100%; margin-top: 1.25rem; padding: .8rem; background: var(--cream); color: var(--bg); font: .875rem var(--mono); }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
+
+:root[data-theme='oled'] { --bg: #000; --s1: hsl(30 5% 6%); --line: hsl(30 5% 13%); }
+:root { --spring: cubic-bezier(0.34, 1.45, 0.64, 1); }
+body { transition: background-color .4s; }
+.app { display: grid; grid-template-columns: 12rem 1fr; min-height: 100vh; }
+nav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: .25rem; padding: 1.5rem 1rem; border-right: 1px solid var(--line); }
+nav b { font-size: 1.6rem; font-weight: 500; letter-spacing: -.035em; color: var(--strong); margin: 0 .6rem 2rem; }
+nav a { display: flex; align-items: center; gap: .5rem; padding: .55rem .6rem; border-radius: 10px; color: var(--soft); text-decoration: none; font: .85rem var(--mono); transition: color .25s, background-color .25s, scale .3s var(--spring); }
+nav a:nth-of-type(3) { margin-top: auto; }
+nav a:active { scale: .95; }
+nav a:hover, nav a[aria-current] { color: var(--strong); background: var(--s1); }
+nav svg { width: 1.1rem; }
+.shaft { rotate: -62deg; transform-origin: 12px 12px; transition: rotate .45s var(--spring); }
+.head { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .35s var(--ease), opacity .2s; }
+nav a:is(:hover, :focus-visible, [aria-current]) .shaft { rotate: 0deg; }
+nav a:is(:hover, :focus-visible, [aria-current]) .head { stroke-dashoffset: 0; opacity: 1; }
+main { position: relative; min-width: 0; padding: 1.5rem clamp(1.25rem, 3vw, 3rem) 4rem; }
+.view { transition: opacity .3s, translate .45s var(--ease), visibility .3s; }
+.view:not(.on) { position: absolute; left: clamp(1.25rem, 3vw, 3rem); right: clamp(1.25rem, 3vw, 3rem); top: 1.5rem; opacity: 0; visibility: hidden; translate: 0 10px; }
+h1 { margin: 0 0 1.25rem; font-size: 1.5rem; font-weight: 500; color: var(--strong); }
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.tool .drop { border-radius: 14px; min-height: 16rem; align-content: center; transition: min-height .45s var(--ease), background-size .45s var(--ease), background-color .3s, scale .3s var(--spring); }
+.tool section:has(li) .drop { min-height: 9rem; }
+.arrow { transition: translate .45s var(--spring); }
+.drop.over .arrow { translate: 0 6px; }
+.drop.over { scale: .99; }
+.label { font: .875rem var(--mono); color: var(--strong); }
+.seg { grid-template-columns: repeat(var(--c), 4rem); border-radius: 10px; padding: 2px; }
+.seg::before { inset: 2px auto 2px 2px; border-radius: 8px; transition: translate .45s var(--spring), scale .25s var(--spring); }
+.seg:active::before { scale: 1.08 .9; }
+.seg button { border-radius: 8px; }
+output { font: .8rem var(--mono); width: 2ch; }
+input[type=range] { width: 8rem; margin-left: auto; }
+.switch:active::after { scale: 1.25 1; }
+.switch::after { transition: translate .4s var(--spring), scale .2s, background-color .25s; }
+.num, .all { border-radius: 10px; }
+li { position: relative; }
+li img { border-radius: 8px; }
+li::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--tint); scale: 0 1; transform-origin: left; opacity: 0; transition: opacity .4s, scale .4s; }
+li.busy::after { opacity: 1; scale: .85 1; transition: scale 2.5s var(--ease), opacity .2s; }
+.x svg { transition: rotate .4s var(--spring); }
+.x:hover svg { rotate: 90deg; translate: none; }
+.dl path { transition: stroke-dashoffset .35s var(--ease), translate .35s var(--ease), opacity .2s; }
+.dl .a, .dl .t { stroke-dasharray: 1; }
+.dl .t { stroke-dashoffset: 1; opacity: 0; }
+.dl.ok .a { translate: 0 6px; opacity: 0; }
+.dl.ok .t { stroke-dashoffset: 0; opacity: 1; transition-delay: .15s; }
+.page { max-width: 36rem; }
+@media (max-width: 900px) { .tool { grid-template-columns: minmax(0, 1fr); } .tool .drop { min-height: 11rem; } }
+@media (max-width: 640px) {
+	.app { grid-template-columns: minmax(0, 1fr); }
+	nav { position: fixed; z-index: 2; inset: auto 0 0; height: auto; flex-direction: row; justify-content: space-around; padding: .4rem .25rem calc(.4rem + env(safe-area-inset-bottom)); background: var(--bg); border: 0; border-top: 1px solid var(--line); }
+	nav b { display: none; }
+	nav a { gap: .25rem; padding: .5rem .35rem; font-size: .75rem; }
+	nav a:nth-of-type(3) { margin-top: 0; }
+	main { padding-bottom: 6rem; }
+}
+/* rounded corner brackets */
+.tool .drop, .tool .drop:is(:hover, .over) { position: relative; background: radial-gradient(var(--line) 1px, transparent 1.5px) 0 0 / 9px 9px; }
+.tool .drop.over { background-color: var(--s1); }
+.tool .drop::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--c); border-radius: inherit; --g: linear-gradient(#000 0 0); mask: var(--g) 0 0, var(--g) 100% 0, var(--g) 0 100%, var(--g) 100% 100%; mask-size: 22px 22px; mask-repeat: no-repeat; transition: mask-size .45s var(--ease), border-color .3s; }
+.tool .drop:hover::before { mask-size: 32px 32px; }
+.tool .drop.over::before { mask-size: 48px 48px; }

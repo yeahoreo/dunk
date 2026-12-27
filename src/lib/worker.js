@@ -1,4 +1,4 @@
-onmessage = async ({ data: { id, file, type, q, max, fill } }) => {
+onmessage = async ({ data: { id, file, type, q, max, fill, small } }) => {
 	try {
 		const img = await createImageBitmap(file);
 		// phones cap canvas area at about 16.7 megapixels
@@ -9,11 +9,17 @@ onmessage = async ({ data: { id, file, type, q, max, fill } }) => {
 		x.imageSmoothingQuality = 'high';
 		x.drawImage(img, 0, 0, c.width, c.height);
 		img.close();
-		let blob = await c.convertToBlob({ type, quality: q / 100 });
+		let blob;
+		if (small && type === 'image/png') { // fewer colours is what actually shrinks a png
+			const { default: UPNG } = await import('upng-js');
+			const px = x.getImageData(0, 0, c.width, c.height).data;
+			blob = new Blob([UPNG.encode([px.buffer], c.width, c.height, q >= 100 ? 0 : Math.round(16 + q * 2.4))], { type });
+		} else blob = await c.convertToBlob({ type, quality: q / 100 });
 		if (blob.type !== type) { // safari has no webp export
 			const { encode } = await import('@jsquash/webp');
 			blob = new Blob([await encode(x.getImageData(0, 0, c.width, c.height), { quality: q })], { type });
 		}
+		if (small && !max && blob.size >= file.size) blob = file;
 		postMessage({ id, blob });
 	} catch {
 		postMessage({ id, error: true });
