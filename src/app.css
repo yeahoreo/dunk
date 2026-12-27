@@ -131,3 +131,19 @@ nav a:is(:hover, :focus-visible, [aria-current]) .k2 { translate: -6px 0; }
 nav a:is(:hover, :focus-visible) .tittle { translate: 0 -1.5px; }
 nav svg { stroke-linecap: round; }
 nav b circle + path { stroke-width: 2.2; }
+.ri { width: 1.05rem; height: 1.05rem; margin-right: .6rem; vertical-align: -3px; color: var(--tint); transition: rotate .5s var(--spring), scale .35s var(--spring); }
+.row:hover .ri { rotate: -12deg; scale: 1.15; }
+.thumb { flex: none; line-height: 0; }
+.thumb:disabled { opacity: 1; }
+.thumb:hover:enabled { scale: 1.08; }
+select { background: var(--s1); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: .25rem .4rem; font: .75rem var(--mono); }
+.clear { display: block; margin: .75rem 0 0 auto; font: .75rem var(--mono); color: var(--soft); }
+.clear:hover { color: var(--strong); }
+.peek { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: .75rem; padding: 1rem; background: var(--bg); opacity: 0; visibility: hidden; scale: .98; transition: opacity .3s, visibility .3s, scale .45s var(--ease); }
+.peek.open { opacity: 1; visibility: visible; scale: 1; }
+.peek header, .peek footer { display: flex; justify-content: space-between; align-items: center; }
+.stage { position: relative; flex: 1; min-height: 0; }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.stage .after { clip-path: inset(0 0 0 var(--cut)); background: var(--bg); }
+.stage::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--cut); width: 1px; background: var(--cream); }
+.stage input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }

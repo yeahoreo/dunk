@@ -8,7 +8,7 @@
 	const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 	let { mode, active } = $props();
 	const small = $derived(mode === 'compress');
-	let saved = $state({}), items = $state([]), resize = $state(false), max = $state(1920), fill = $state('#ffffff');
+	let peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), resize = $state(false), max = $state(1920), fill = $state('#ffffff');
 	let over = $state(false), worker, input, seq = 0, busy = false;
 	const q = $derived(small ? prefs.cq : prefs.q);
 	const done = $derived(items.filter((i) => i.blob));
@@ -22,7 +22,7 @@
 		const i = items.find((i) => !i.blob && !i.error);
 		if (!i) return;
 		busy = true;
-		worker.postMessage({ id: i.id + ':' + i.v, file: i.file, type: small ? i.file.type : types[prefs.format], q, small, max: resize ? max : 0, fill: prefs.fill });
+		worker.postMessage({ id: i.id + ':' + i.v, file: i.file, type: small ? i.file.type : types[i.to || prefs.format], q, small, max: resize ? max : 0, fill: prefs.fill });
 	}
 	function redo() {
 		for (const i of items) { i.v++; i.blob = null; i.error = false; }
@@ -31,8 +31,20 @@
 	function add(list) {
 		for (const file of list)
 			if (Object.values(types).includes(file.type))
-				items.push({ id: ++seq, v: 0, file, url: URL.createObjectURL(file), blob: null, error: false });
+				items.push({ id: ++seq, v: 0, file, url: URL.createObjectURL(file), blob: null, error: false, to: '' });
 		next();
+	}
+	function one(i) { i.v++; i.blob = null; i.error = false; next(); }
+	function clear() { items.forEach((i) => URL.revokeObjectURL(i.url)); items = []; }
+	function compare(i) {
+		if (!i.blob) return;
+		if (peek) URL.revokeObjectURL(peek.after);
+		peek = { before: i.url, after: URL.createObjectURL(i.blob), name: i.file.name };
+		cut = 50; open = true;
+	}
+	function key(e) {
+		if (e.key === 'Escape') open = false;
+		if (active && e.key === 'o' && !e.ctrlKey && !e.metaKey) input.click();
 	}
 	function remove(item) {
 		URL.revokeObjectURL(item.url);
@@ -75,6 +87,7 @@
 </script>
 
 <svelte:window
+	onkeydown={key}
 	onpaste={(e) => active && add(e.clipboardData.files)}
 	ondragover={(e) => { e.preventDefault(); over = active; }}
 	ondragleave={(e) => { if (!e.relatedTarget) over = false; }}
@@ -92,7 +105,7 @@
 	<ul>
 		{#each items as i (i.id)}
 			<li class={{ busy: !i.blob && !i.error }} animate:flip={{ duration: 300 }} transition:slide>
-				<img src={i.url} alt="" />
+				<button class="thumb" disabled={!i.blob} aria-label="compare before and after" onclick={() => compare(i)}><img src={i.url} alt="" /></button>
 				<div class="info">
 					<span>{i.file.name}</span>
 					<small>
@@ -102,11 +115,29 @@
 						{:else}{i.error ? "couldn't read this file" : 'converting'}{/if}
 					</small>
 				</div>
+				{#if !small}
+					<select aria-label="format for this file" bind:value={i.to} onchange={() => one(i)}>
+						<option value="">auto</option>{#each Object.keys(types) as f}<option>{f}</option>{/each}
+					</select>
+				{/if}
 				<button class="icon" disabled={!i.blob} aria-label="download" onclick={() => { save(i.blob, name(i)); saved[i.id] = true; setTimeout(() => (saved[i.id] = false), 1600); }}><svg viewBox="0 0 24 24" class={['dl', { ok: saved[i.id] }]}><path class="a" pathLength="1" d="M12 4v11M7 10l5 5 5-5" /><path class="t" pathLength="1" d="M6 12l4 4 8-9" /><path d="M5 20h14" /></svg></button>
 				<button class="icon x" aria-label="remove" onclick={() => remove(i)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
 			</li>
 		{/each}
 	</ul>
+	{#if items.length}
+		<button class="clear" transition:slide onclick={clear}>clear all</button>
+	{/if}
+	<div class={['peek', { open }]} role="dialog" aria-label="before and after">
+		{#if peek}
+			<header><span>{peek.name}</span><button class="icon x" aria-label="close" onclick={() => (open = false)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+			<div class="stage" style="--cut:{cut}%">
+				<img src={peek.before} alt="before" /><img class="after" src={peek.after} alt="after" />
+				<input type="range" min="0" max="100" step="0.5" aria-label="compare position" bind:value={cut} />
+			</div>
+			<footer><small>before</small><small>after</small></footer>
+		{/if}
+	</div>
 
 </section>
 <aside>
