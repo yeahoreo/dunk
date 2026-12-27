@@ -9,8 +9,9 @@
 
 	const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 	let { mode, active } = $props();
+	const resize = $derived(prefs.resize), max = $derived(prefs.max);
 	const small = $derived(mode === 'compress');
-	let skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), resize = $state(false), max = $state(1920), fill = $state('#ffffff');
+	let skipped = $state(0), peek = $state(null), open = $state(false), cut = $state(50), saved = $state({}), items = $state([]), fill = $state('#ffffff');
 	let over = $state(false), worker, input, seq = 0, busy = false;
 	const q = $derived(small ? prefs.cq : prefs.q);
 	const done = $derived(items.filter((i) => i.blob));
@@ -53,7 +54,7 @@
 		URL.revokeObjectURL(item.url);
 		items = items.filter((i) => i !== item);
 	}
-	const name = (i) => i.file.name.replace(/\.\w+$/, '') + '.' + i.blob.type.split('/')[1].replace('jpeg', 'jpg');
+	const name = (i) => i.file.name.replace(/\.\w+$/, '') + (prefs.suffix ? '-dunk' : '') + '.' + i.blob.type.split('/')[1].replace('jpeg', 'jpg');
 	function save(blob, filename) {
 		const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: filename });
 		a.click();
@@ -110,7 +111,7 @@
 	<p class={['note', { show: skipped }]} aria-live="polite">{skipped ? `skipped ${skipped}, only png, jpg and webp for now` : ''}</p>
 	<ul>
 		{#each items as i (i.id)}
-			<li class={{ busy: !i.blob && !i.error }} animate:flip={{ duration: 300 }} transition:slide>
+			<li class={{ busy: !i.blob && !i.error }} animate:flip={{ duration: prefs.calm ? 0 : 300 }} transition:slide={{ duration: prefs.calm ? 0 : 400 }}>
 				<button class="thumb" disabled={!i.blob} aria-label="compare before and after" onclick={() => compare(i)}><img src={i.url} alt="" /></button>
 				<div class="info">
 					<span>{i.file.name}</span>
@@ -132,7 +133,7 @@
 		{/each}
 	</ul>
 	{#if items.length}
-		<button class="clear" transition:slide onclick={clear}>clear all</button>
+		<button class="clear" transition:slide={{ duration: prefs.calm ? 0 : 400 }} onclick={clear}>clear all</button>
 	{/if}
 	<div class={['peek', { open }]} role="dialog" aria-label="before and after">
 		{#if peek}
@@ -161,16 +162,16 @@
 	<div class="row">
 		<label for="r">resize<small>longest side</small></label>
 		<div class="end">
-			<input class={['num', { show: resize }]} type="number" min="16" aria-label="pixels" bind:value={max} disabled={!resize} />
-			<button id="r" class="switch" role="switch" aria-checked={resize} aria-label="resize" onclick={() => { resize = !resize; }}></button>
+			<input class={['num', { show: resize }]} type="number" min="16" aria-label="pixels" bind:value={prefs.max} disabled={!resize} />
+			<button id="r" class="switch" role="switch" aria-checked={resize} aria-label="resize" onclick={() => { prefs.resize = !prefs.resize; }}></button>
 		</div>
 	</div>
 	{#if !small && prefs.format === 'jpg'}
-		<div class="row" transition:slide><label for="c">background<small>for transparent areas</small></label><input id="c" type="color" bind:value={prefs.fill} /></div>
+		<div class="row" transition:slide={{ duration: prefs.calm ? 0 : 400 }}><label for="c">background<small>for transparent areas</small></label><input id="c" type="color" bind:value={prefs.fill} /></div>
 	{/if}
 
 	{#if items.length > 1}
-		<button class="all" transition:slide disabled={done.length === 0} onclick={zip}>download {done.length} as zip</button>
+		<button class="all" transition:slide={{ duration: prefs.calm ? 0 : 400 }} disabled={done.length === 0} onclick={zip}>download {done.length} as zip</button>
 	{/if}
 </aside>
 </div>

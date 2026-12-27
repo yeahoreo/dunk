@@ -157,3 +157,25 @@ output { width: 3ch; text-align: right; }
 .note.show { opacity: 1; translate: 0; margin-top: .75rem; }
 @media (max-width: 420px) { li { gap: .4rem; } li .icon { width: 1.9rem; } }
 @media (max-width: 640px) { nav b { display: none; } }
+.page { max-width: 64rem; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem clamp(2rem, 5vw, 5rem); align-items: start; }
+h2 { margin: 1.5rem 0 .25rem; font-size: 1.05rem; font-weight: 500; color: var(--strong); }
+.cols h2:first-child { margin-top: 0; }
+a { color: var(--ink); text-underline-offset: .25em; }
+dl { display: grid; grid-template-columns: 6rem 1fr; margin: 0; }
+dt, dd { margin: 0; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+dt { font: .8rem/1.6 var(--mono); color: var(--strong); }
+:root[data-calm='true'] *, :root[data-calm='true'] *::before, :root[data-calm='true'] *::after { transition-duration: 0s !important; }
+nav .tab { display: none; }
+@media (max-width: 640px) {
+	nav { inset: auto .75rem calc(.6rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: .3rem; background: var(--s1); border: 1px solid var(--line); border-radius: 26px; }
+	nav::before { content: ''; position: absolute; top: .3rem; bottom: .3rem; left: .3rem; width: calc((100% - .6rem) / 4); border-radius: 22px; background: var(--line); translate: calc(var(--i) * 100%); transition: translate .45s var(--spring); }
+	nav a, nav a:hover, nav a[aria-current] { position: relative; flex-direction: column; justify-content: center; gap: .15rem; padding: .4rem 0; background: none; font-size: .625rem; }
+	nav a svg { width: 1.45rem; height: 1.45rem; transition: scale .4s var(--spring); }
+	nav a[aria-current] svg { scale: 1.1; color: var(--cream); }
+	nav .rail { display: none; }
+	nav .tab { display: block; }
+	nav circle { fill: none; }
+	main { padding-bottom: 7rem; }
+}
+@media (max-width: 420px) { .page input[type=range] { width: 6rem; } .page .row .label, .page .row label { white-space: nowrap; } .page small { white-space: normal; } }
