@@ -15,7 +15,7 @@
 	const format = $derived(small ? 'mp3' : prefs.aformat), level = $derived(small ? prefs.clevel : prefs.alevel);
 	$effect(() => { format; level; const t = setTimeout(() => worker && redo(), 50); return () => clearTimeout(t); });
 	$effect(() => {
-		queue[key] = items.map((i) => ({ name: i.file.name, ready: !!i.blob, error: i.error, save: () => save(i.blob, name(i)) }));
+		queue[key] = items.map((i) => ({ name: i.file.name, id: i.id, ready: !!i.blob, error: i.error, progress: i.progress, save: () => save(i.blob, name(i)), get: () => ({ name: name(i), blob: i.blob }), remove: () => (items = items.filter((x) => x !== i)) }));
 	});
 	const done = $derived(items.filter((i) => i.blob));
 	const anim = $derived({ duration: prefs.calm ? 0 : 400 });
@@ -42,7 +42,7 @@
 		}
 	}
 	function redo() { run++; for (const i of items) { i.blob = null; i.error = false; } next(); }
-	function add(list) {
+	export function add(list) {
 		for (const file of list)
 			if (/^(audio|video)\//.test(file.type) || /\.(mp3|wav|ogg|m4a|flac|mp4|mov|webm)$/i.test(file.name))
 				items.push({ id: ++seq, file, blob: null, error: false, ext: format, v: 0, trim: null });
@@ -63,6 +63,7 @@
 		worker = new Worker(new URL('./audioWorker.js', import.meta.url), { type: 'module' });
 		worker.onmessage = ({ data }) => {
 			const [id, job, v] = data.id;
+			if (data.progress) { const i = items.find((i) => i.id === id); if (i && job === run) i.progress = data.progress; return; }
 			const i = items.find((i) => i.id === id);
 			if (i && job === run && v === i.v) {
 				i.same = small && !i.trim && data.blob?.size >= i.file.size;
@@ -75,10 +76,6 @@
 	});
 </script>
 
-<svelte:window
-	ondragover={(e) => { e.preventDefault(); over = active; }}
-	ondragleave={(e) => { if (!e.relatedTarget) over = false; }}
-	ondrop={(e) => { e.preventDefault(); over = false; if (active) dropped(e.dataTransfer).then(add); }} />
 
 <Trimmer bind:this={trimmer} onapply={trim} />
 

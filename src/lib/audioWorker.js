@@ -23,7 +23,7 @@ onmessage = async ({ data: { id, ch, rate, format, level, kbps } }) => {
 			enc.configure({ channels: ch.length, sampleRate: rate, ...(mp3 ? { bitrate: kbps ?? [128, 192, 320][level] } : { vbrQuality: [2, 5, 8][level] }) });
 			parts = [];
 			// the encoder reuses its buffer, so copy every chunk
-			for (let i = 0; i < ch[0].length; i += 65536) parts.push(enc.encode(ch.map((c) => c.subarray(i, i + 65536))).slice());
+			for (let i = 0; i < ch[0].length; i += 65536) postMessage({ id, progress: Math.max(0.01, i / ch[0].length) }), parts.push(enc.encode(ch.map((c) => c.subarray(i, i + 65536))).slice());
 			parts.push(enc.finalize().slice());
 		}
 		postMessage({ id, blob: new Blob(parts, { type: { mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg' }[format] }) });

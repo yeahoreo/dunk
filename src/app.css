@@ -477,3 +477,20 @@ section h2 { margin: 1.5rem 0 0; }
 @media (min-width: 641px) { .top h1 { min-width: 13.5rem; } }
 /* keep the scrollbar's space, so pages don't shift sideways when one gets tall */
 html { scrollbar-gutter: stable; }
+.dropall { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 97%, transparent); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.dropall::before { content: ''; position: absolute; inset: 1.5rem; border: 1px dashed var(--cream); border-radius: 22px; transition: inset .45s var(--spring); }
+.dropall.over { opacity: 1; visibility: visible; }
+.dropall:not(.over)::before { inset: 3rem; }
+.dropall p { text-align: center; font-size: 1.4rem; color: var(--strong); }
+.job { position: relative; flex-wrap: nowrap; }
+.job span { flex: 1; min-width: 0; }
+.job i { position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--p) * 100%); background: var(--cream); transition: width .3s; }
+.job i.busy { animation: slide-bar 1.2s ease-in-out infinite alternate; }
+@keyframes slide-bar { to { translate: 150% 0; } }
+.queue { overflow-x: hidden; }
+.queue .empty { display: grid; justify-items: center; padding: 1rem 0; text-align: center; color: var(--soft); }
+.queue .empty svg { width: 5rem; height: 5rem; stroke-width: .8; stroke-linecap: round; }
+.queue .empty p { font: .75rem var(--mono); }
+.help { display: block; margin-top: .5rem; }
+:root[data-calm='true'] .job i { animation: none; }
+@media (max-width: 640px) { .page .row { gap: .5rem; } .page .row .label, .page .row label { flex: 1; min-width: 0; white-space: normal; font-size: .8rem; } .page .row input[type=range] { width: 5rem; flex: none; margin: 0; } .page .row output { flex: none; width: 2ch; } .page .row .seg, .page .row .switch, .page .row .pick, .page .row .swatches { flex: none; } .page .swatches { gap: .4rem; } .page .sw { width: 1.2rem; height: 1.2rem; } }

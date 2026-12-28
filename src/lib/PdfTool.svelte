@@ -16,7 +16,7 @@
 
 	// old results no longer match once anything changes
 	const stale = () => { run++; results = []; note = ''; };
-	function add(list) {
+	export function add(list) {
 		for (const file of list) if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) files.push({ id: ++seq, file });
 		stale();
 	}
@@ -51,13 +51,9 @@
 		for (const r of results) all[all[r.name] ? r.id + '-' + r.name : r.name] = [new Uint8Array(await r.blob.arrayBuffer()), { level: 0 }];
 		save(new Blob([zipSync(all)], { type: 'application/zip' }), 'dunk.zip');
 	}
-	$effect(() => { queue.pdf = results.map((r) => ({ name: r.name, ready: true, save: () => save(r.blob, r.name) })); });
+	$effect(() => { queue.pdf = results.map((r) => ({ id: r.id, name: r.name, ready: true, save: () => save(r.blob, r.name), get: () => r })); });
 </script>
 
-<svelte:window
-	ondragover={(e) => { e.preventDefault(); over = active; }}
-	ondragleave={(e) => { if (!e.relatedTarget) over = false; }}
-	ondrop={(e) => { e.preventDefault(); over = false; if (active) dropped(e.dataTransfer).then(add); }} />
 
 <div class="tool">
 	<section>
@@ -108,6 +104,7 @@
 				</div>
 			</div>
 		{/if}
+		<small class="help">{{ merge: 'joins files in the order shown', split: 'one file per page or range', 'to jpg': 'one picture per page', shrink: 'best for scanned pages' }[action]}</small>
 		<p class={['note', { show: note }]} aria-live="polite">{note}</p>
 		<button class="all" disabled={busy || files.length < (action === 'merge' ? 2 : 1)} onclick={start}>
 			{busy ? 'working' : action === 'merge' && files.length < 2 ? 'add two or more' : 'go'}

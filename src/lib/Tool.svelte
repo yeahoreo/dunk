@@ -22,7 +22,7 @@
 	let over = $state(false), worker, input, seq = 0, busy = false;
 	const q = $derived(small ? prefs.cq : prefs.q);
 	$effect(() => {
-		queue[small ? 'compress' : 'images'] = items.map((i) => ({ name: i.file.name, ready: !!i.blob, error: i.error, save: () => save(i.blob, name(i)) }));
+		queue[small ? 'compress' : 'images'] = items.map((i) => ({ name: i.file.name, id: i.id, ready: !!i.blob, error: i.error, save: () => save(i.blob, name(i)), get: () => ({ name: name(i), blob: i.blob }), remove: () => remove(i) }));
 	});
 	const done = $derived(items.filter((i) => i.blob));
 
@@ -54,7 +54,7 @@
 		for (const i of items) { i.v++; i.blob = null; i.error = false; }
 		next();
 	}
-	function add(list) {
+	export function add(list) {
 		skipped = [...list].filter((f) => !takes(f)).length;
 		for (const file of list)
 			if (takes(file))
@@ -125,10 +125,7 @@
 
 <svelte:window
 	onkeydown={key}
-	onpaste={(e) => active && add(e.clipboardData.files)}
-	ondragover={(e) => { e.preventDefault(); over = active; }}
-	ondragleave={(e) => { if (!e.relatedTarget) over = false; }}
-	ondrop={(e) => { e.preventDefault(); over = false; if (active) dropped(e.dataTransfer).then(add); }} />
+	onpaste={(e) => active && add(e.clipboardData.files)} />
 
 <Details bind:this={details} />
 <Editor bind:this={editor} onapply={(i, edit) => { i.edit = edit; one(i); }} />
@@ -213,7 +210,7 @@
 	{#if !small && done.length}
 		<button class="clear" transition:slide onclick={pdf}>save as one pdf</button>
 	{/if}
-	<div class="row mark"><label for="mk-{mode}">watermark</label><input id="mk-{mode}" class="text" maxlength="60" placeholder="your text" bind:value={prefs.mark} /></div>
+	<div class="row mark"><label for="mk-{mode}">watermark<small>on every image</small></label><input id="mk-{mode}" class="text" maxlength="60" placeholder="your text" bind:value={prefs.mark} /></div>
 	{#if prefs.mark}
 		<div class="row" transition:slide><span class="label">position</span>
 			<div class="seg" style="--n:{['left', 'center', 'right'].indexOf(prefs.markPos)};--c:3">

@@ -4,9 +4,11 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import Roll from '../lib/Roll.svelte';
-	import { queue } from '../lib/queue.svelte.js';
 	import SubNav from '../lib/SubNav.svelte';
 	import Updates from '../lib/Updates.svelte';
+	import Queue from '../lib/Queue.svelte';
+	import { kindOf } from '../lib/route.js';
+	import { dropped } from '../lib/files.js';
 	import Select from '../lib/Select.svelte';
 	import PdfTool from '../lib/PdfTool.svelte';
 	import AudioTool from '../lib/AudioTool.svelte';
@@ -22,9 +24,33 @@
 		['does it work offline?', 'yes, after one visit. some converters need to be used once while online.'],
 		['is there a size limit?', 'no fixed one, but phones can run out of memory and very large images are scaled down.']
 	];
-	let ckind = $state('images'), tab = $state('images'), part = $state('overview'), asked = $state(-1), showQueue = $state(false);
-	const jobs = $derived([...queue.images, ...queue.audio, ...queue.compress, ...queue.pdf, ...queue.acompress]);
-	const waiting = $derived(jobs.filter((j) => !j.ready && !j.error).length);
+	let ckind = $state('images'), tab = $state('images'), part = $state('overview'), asked = $state(-1), over = $state(false);
+	const tools = {};
+	let queueBox;
+	function drop(e) {
+		if (!e.dataTransfer.types.includes('Files')) return;
+		e.preventDefault();
+		over = false;
+		dropped(e.dataTransfer).then(route);
+	}
+	// send each file to its tool, then show the first one's tab
+	function route(files) {
+		if (!files.length) return;
+		const squeeze = view === 'compress';
+		const where = (f) => {
+			const k = kindOf(f);
+			if (k === 'pdf') return ['convert', k];
+			// heic and svg can only be converted
+			if (k === 'images' && !/^image\/(png|jpeg|webp|avif)$/.test(f.type)) return ['convert', k];
+			return [squeeze ? 'compress' : 'convert', k];
+		};
+		const groups = Object.groupBy(files, (f) => where(f).join('-'));
+		for (const [key, list] of Object.entries(groups)) tools[key]?.add(list);
+		const [v, k] = where(files[0]);
+		if (v === 'convert') kind = k;
+		else ckind = k;
+		location.hash = v;
+	}
 	let kind = $state('images'), sure = $state(false), view = $state('convert'), ready = $state(false);
 	const read = () => (view = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'convert');
 	let file;
@@ -62,8 +88,7 @@
 </script>
 
 <svelte:head><title>dunk</title></svelte:head>
-<svelte:window onhashchange={() => { showQueue = false; read(); }} onkeydown={(e) => {
-	if (e.key === 'Escape') showQueue = false;
+<svelte:window ondragover={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); over = true; } }} ondragleave={(e) => { if (!e.relatedTarget) over = false; }} ondrop={drop} onhashchange={() => { queueBox?.close(); read(); }} onkeydown={(e) => {
 	if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
 	const v = views[e.key - 1];
 	if (v) location.hash = v;
@@ -94,9 +119,9 @@
 					{#each ['images', 'audio', 'pdf'] as k}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{k}</button>{/each}
 				</div>
 			</header>
-			<div class={['sub', { on: kind === 'images' }]}><Tool mode="convert" active={view === 'convert' && kind === 'images'} /></div>
-			<div class={['sub', { on: kind === 'audio' }]}><AudioTool active={view === 'convert' && kind === 'audio'} /></div>
-			<div class={['sub', { on: kind === 'pdf' }]}><PdfTool active={view === 'convert' && kind === 'pdf'} /></div>
+			<div class={['sub', { on: kind === 'images' }]}><Tool bind:this={tools['convert-images']} mode="convert" active={view === 'convert' && kind === 'images'} /></div>
+			<div class={['sub', { on: kind === 'audio' }]}><AudioTool bind:this={tools['convert-audio']} active={view === 'convert' && kind === 'audio'} /></div>
+			<div class={['sub', { on: kind === 'pdf' }]}><PdfTool bind:this={tools['convert-pdf']}  active={view === 'convert' && kind === 'pdf'} /></div>
 		</div>
 		<div class={['view', { on: view === 'compress' }]}>
 			<header class="top">
@@ -105,8 +130,8 @@
 					{#each ['images', 'audio'] as k}<button aria-pressed={ckind === k} onclick={() => (ckind = k)}>{k}</button>{/each}
 				</div>
 			</header>
-			<div class={['sub', { on: ckind === 'images' }]}><Tool mode="compress" active={view === 'compress' && ckind === 'images'} /></div>
-			<div class={['sub', { on: ckind === 'audio' }]}><AudioTool mode="compress" active={view === 'compress' && ckind === 'audio'} /></div>
+			<div class={['sub', { on: ckind === 'images' }]}><Tool bind:this={tools['compress-images']} mode="compress" active={view === 'compress' && ckind === 'images'} /></div>
+			<div class={['sub', { on: ckind === 'audio' }]}><AudioTool bind:this={tools['compress-audio']} mode="compress" active={view === 'compress' && ckind === 'audio'} /></div>
 		</div>
 		<div class={['view page', { on: view === 'settings' }]}>
 			<h1>settings</h1>
@@ -115,34 +140,34 @@
 <div class="cols one">
 <section class={{ on: tab === 'images' }}>
 <h2>images</h2>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>default format</span><Select label="default format" bind:value={prefs.format} options={['jpg', 'png', 'webp', 'avif']} /></div>
-<div class="row"><label for="sq"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4"/></svg>convert quality</label><input id="sq" type="range" min="10" max="100" bind:value={prefs.q} /><output><Roll value={prefs.q} /></output></div>
-<div class="row"><label for="sc"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5"/></svg>compress quality</label><input id="sc" type="range" min="10" max="100" bind:value={prefs.cq} /><output><Roll value={prefs.cq} /></output></div>
-<div class="row"><label for="sb"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4s6 6.5 6 10.5a6 6 0 0 1-12 0C6 10.500 12 4 12 4z"/></svg>jpg background</label><input id="sb" type="color" bind:value={prefs.fill} /></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>default format<small>for new images</small></span><Select label="default format" bind:value={prefs.format} options={['jpg', 'png', 'webp', 'avif']} /></div>
+<div class="row"><label for="sq"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4"/></svg>convert quality<small>higher keeps more detail</small></label><input id="sq" type="range" min="10" max="100" bind:value={prefs.q} /><output><Roll value={prefs.q} /></output></div>
+<div class="row"><label for="sc"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5"/></svg>compress quality<small>lower makes smaller files</small></label><input id="sc" type="range" min="10" max="100" bind:value={prefs.cq} /><output><Roll value={prefs.cq} /></output></div>
+<div class="row"><label for="sb"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4s6 6.5 6 10.5a6 6 0 0 1-12 0C6 10.500 12 4 12 4z"/></svg>jpg background<small>fills see-through areas</small></label><input id="sb" type="color" bind:value={prefs.fill} /></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg>resize by default<small>longest side, set on the tool page</small></span><button class="switch" role="switch" aria-label="resize by default" aria-checked={prefs.resize} onclick={() => (prefs.resize = !prefs.resize)}></button></div>
 </section>
 <section class={{ on: tab === 'look' }}>
 <h2>look</h2>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/></svg>theme</span>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/></svg>theme<small>oled is pure black</small></span>
 				<div class="seg two" style="--n:{prefs.theme === 'oled' ? 1 : 0};--c:2">
 					{#each ['warm', 'oled'] as t}<button aria-pressed={prefs.theme === t} onclick={() => (prefs.theme = t)}>{t}</button>{/each}
 				</div>
 			</div>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c3 0 0-4 3-5s5 0 5-3c0-5-4-8-8-8"/></svg>accent</span><div class="swatches">{#each ['cream', 'mint', 'sky', 'clay', 'rose'] as c}<button class="sw {c}" aria-label={c} aria-pressed={prefs.accent === c} onclick={() => (prefs.accent = c)}></button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c3 0 0-4 3-5s5 0 5-3c0-5-4-8-8-8"/></svg>accent<small>buttons and highlights</small></span><div class="swatches">{#each ['cream', 'mint', 'sky', 'clay', 'rose'] as c}<button class="sw {c}" aria-label={c} aria-pressed={prefs.accent === c} onclick={() => (prefs.accent = c)}></button>{/each}</div></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h1M12 6h1M18 6h1M6 12h1M12 12h1M18 12h1M6 18h1M12 18h1M18 18h1"/></svg>halftone dots<small>on the drop zone</small></span><button class="switch" role="switch" aria-label="halftone dots" aria-checked={prefs.texture} onclick={() => (prefs.texture = !prefs.texture)}></button></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5h14"/></svg>sharp corners<small>square everything off</small></span><button class="switch" role="switch" aria-label="sharp corners" aria-checked={prefs.sharp} onclick={() => (prefs.sharp = !prefs.sharp)}></button></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>reduce motion<small>turns animations off</small></span><button class="switch" role="switch" aria-label="reduce motion" aria-checked={prefs.calm} onclick={() => (prefs.calm = !prefs.calm)}></button></div>
 </section>
 <section class={{ on: tab === 'audio' }}>
 <h2>audio</h2>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17V5l9-2v12M10 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>default format</span><div class="seg" style="--n:{['mp3', 'wav', 'ogg'].indexOf(prefs.aformat)};--c:3">{#each ['mp3', 'wav', 'ogg'] as o, n}<button aria-pressed={prefs.aformat === o} onclick={() => (prefs.aformat = o)}>{o}</button>{/each}</div></div>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>quality</span><div class="seg" style="--n:{[0, 1, 2].indexOf(prefs.alevel)};--c:3">{#each [0, 1, 2] as o, n}<button aria-pressed={prefs.alevel === o} onclick={() => (prefs.alevel = o)}>{['low', 'mid', 'high'][n]}</button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17V5l9-2v12M10 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>default format<small>for new audio</small></span><div class="seg" style="--n:{['mp3', 'wav', 'ogg'].indexOf(prefs.aformat)};--c:3">{#each ['mp3', 'wav', 'ogg'] as o, n}<button aria-pressed={prefs.aformat === o} onclick={() => (prefs.aformat = o)}>{o}</button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>quality<small>higher means bigger files</small></span><div class="seg" style="--n:{[0, 1, 2].indexOf(prefs.alevel)};--c:3">{#each [0, 1, 2] as o, n}<button aria-pressed={prefs.alevel === o} onclick={() => (prefs.alevel = o)}>{['low', 'mid', 'high'][n]}</button>{/each}</div></div>
 </section>
 <section class={{ on: tab === 'files' }}>
 <h2>files</h2>
 <div class="row"><label for="pat"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8l8 7-8 7H4z"/></svg>file names<small>use {'{name}'}, {'{n}'} or {'{date}'}</small></label><input id="pat" class="text" maxlength="60" placeholder={'{name}'} bind:value={prefs.pattern} /></div>
 <div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>auto download<small>save each file when ready</small></span><button class="switch" role="switch" aria-label="auto download" aria-checked={prefs.autosave} onclick={() => (prefs.autosave = !prefs.autosave)}></button></div>
-<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>open on</span><div class="seg two" style="--n:{['convert', 'compress'].indexOf(prefs.start)};--c:2">{#each ['convert', 'compress'] as o, n}<button aria-pressed={prefs.start === o} onclick={() => (prefs.start = o)}>{o}</button>{/each}</div></div>
+<div class="row"><span class="label"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>open on<small>the first page you see</small></span><div class="seg two" style="--n:{['convert', 'compress'].indexOf(prefs.start)};--c:2">{#each ['convert', 'compress'] as o, n}<button aria-pressed={prefs.start === o} onclick={() => (prefs.start = o)}>{o}</button>{/each}</div></div>
 <div class="btns"><button onclick={exportPrefs}>export</button><button onclick={() => file.click()}>import</button><button onclick={async () => { await caches?.delete('dunk'); cleared = true; }}>{cleared ? 'cache cleared' : 'clear offline cache'}</button><button onclick={() => { if (sure) Object.assign(prefs, defaults); sure = !sure; }} onblur={() => (sure = false)}>{sure ? 'click again to reset' : 'reset'}</button></div>
 <input bind:this={file} type="file" accept=".json" hidden onchange={importPrefs} />
 </section>
@@ -193,13 +218,6 @@
 			</div>
 		</div>
 	</main>
-	<button class={['qbtn', { show: jobs.length }]} aria-label="processing queue" aria-expanded={showQueue} onclick={() => (showQueue = !showQueue)}>
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" /></svg><small>{waiting || jobs.length}</small>
-	</button>
-	<div class={['queue', { open: showQueue && jobs.length }]}>
-		<h2>queue</h2>
-		{#each jobs as j}
-			<div class="job"><span>{j.name}</span>{#if j.ready}<button onclick={j.save}>save</button>{:else}<small>{j.error ? 'failed' : 'working'}</small>{/if}</div>
-		{/each}
-	</div>
+	<Queue bind:this={queueBox} />
+	<div class={['dropall', { over }]} aria-hidden="true"><p>drop it anywhere<small>images, audio, video or pdf</small></p></div>
 </div>
