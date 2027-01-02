@@ -1,6 +1,7 @@
 <script>
 	import { slide } from 'svelte/transition';
 	import { zipSync } from 'fflate';
+	import Mascot from './Mascot.svelte';
 	import { queue } from './queue.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 
@@ -28,7 +29,9 @@
 	<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" /></svg>
 	{#if jobs.length}<small>{waiting || jobs.length}</small>{/if}
 </button>
-<div class={['queue', { open }]}>
+<div class={['perch', { open }]}>
+<Mascot />
+<div class="queue">
 	<h2>queue</h2>
 	{#each jobs as j (j.key)}
 		<div class="job" transition:slide={{ duration: prefs.calm ? 0 : 300 }}>
@@ -40,9 +43,9 @@
 		</div>
 	{:else}
 		<div class="empty">
-			<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6.5" /><path d="M9.500 8h.01M14.500 8h.01M10 11.500q2 1.500 4 0M3 18q2.250-2 4.500 0t4.500 0t4.500 0t4.500 0" /></svg>
 			<p>nothing here yet, just you and the cookie.</p>
 		</div>
 	{/each}
 	{#if ready.length > 1}<button class="all" onclick={all}>download all {ready.length}</button>{/if}
+</div>
 </div>

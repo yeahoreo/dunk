@@ -494,3 +494,25 @@ html { scrollbar-gutter: stable; }
 .help { display: block; margin-top: .5rem; }
 :root[data-calm='true'] .job i { animation: none; }
 @media (max-width: 640px) { .page .row { gap: .5rem; } .page .row .label, .page .row label { flex: 1; min-width: 0; white-space: normal; font-size: .8rem; } .page .row input[type=range] { width: 5rem; flex: none; margin: 0; } .page .row output { flex: none; width: 2ch; } .page .row .seg, .page .row .switch, .page .row .pick, .page .row .swatches { flex: none; } .page .swatches { gap: .4rem; } .page .sw { width: 1.2rem; height: 1.2rem; } }
+/* dunk-chan sits on the queue's top edge */
+.perch { position: fixed; z-index: 2; top: 4.5rem; right: 1.25rem; width: min(20rem, calc(100vw - 2rem)); opacity: 0; visibility: hidden; scale: .96; transform-origin: top right; transition: opacity .25s, visibility .25s, scale .4s var(--spring); }
+.perch.open { opacity: 1; visibility: visible; scale: 1; }
+.perch .queue { position: static; width: auto; opacity: 1; visibility: visible; scale: 1; max-height: calc(100dvh - 17rem); }
+@media (max-width: 640px) { .perch { position: absolute; top: calc(4rem + env(safe-area-inset-top)); right: 1rem; } }
+.chan { display: block; position: relative; z-index: 1; width: 10.5rem; height: auto; margin: 0 .5rem -1.55rem auto; filter: drop-shadow(0 6px 6px rgb(0 0 0 / .45)); pointer-events: none; translate: 0 6px; transition: translate .5s var(--spring); }
+.perch.open .chan { translate: 0; }
+.perch .queue { max-height: calc(100dvh - 21rem); }
+
+.chan { width: 7.5rem; margin: 0 .75rem -3rem auto; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .45)); }
+.perch .queue { padding-top: 3.5rem; }
+@media (max-width: 640px) { .chan { width: 6.25rem; margin-bottom: -2.5rem; } }
+/* arrows stay at the sides of the screen while the changelog scrolls */
+.pager { position: fixed; top: 50%; left: calc(12rem + 1.5rem); right: 1.5rem; margin: 0; pointer-events: none; }
+.pager button { pointer-events: auto; }
+.pager button:disabled { visibility: hidden; }
+.sign { margin-top: 2.5rem !important; color: var(--soft); }
+@media (max-width: 1100px) { .pager { top: auto; bottom: 1rem; left: calc(12rem + 1rem); } .pager button { padding: 0 .9rem; background: var(--s1); border: 1px solid var(--line); border-radius: 12px; } .changelog { padding-bottom: 4rem; } }
+@media (max-width: 640px) { .pager { bottom: calc(5.5rem + env(safe-area-inset-bottom)); left: 1rem; right: 1rem; } }
+.chan { width: 7rem; margin-bottom: -3.8rem; }
+.perch .queue { padding-top: 4.25rem; max-height: calc(100dvh - 17rem); }
+@media (max-width: 640px) { .chan { width: 6rem; margin-bottom: -3.25rem; } }
